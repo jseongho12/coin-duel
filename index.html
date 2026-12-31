@@ -2,27 +2,52 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>코인 심리전</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root {
   color-scheme: light;
-  --bg: #f5f6f8;
-  --card: #ffffff;
-  --ink: #191f28;
-  --sub: #6b7684;
-  --muted: #8b95a1;
-  --line: #e5e8eb;
-  --line-soft: #f2f4f6;
-  --blue: #3182f6;
-  --blue-soft: #eaf3ff;
-  --red: #f04452;
+  /* Font */
+  --font: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', system-ui, sans-serif;
+
+  /* Base colors */
+  --bg: #F5F6F8;
+  --card: #FFFFFF;
+  --ink: #191F28;
+
+  /* Text colors (all 4.5:1+ on light surfaces) */
+  --sub: #505B69;
+  --muted: #596575;
+  --placeholder: #606B78;
+  --on-dark-sub: #B7C0CC;
+
+  /* Brand accents (graphics, bars, large numbers) */
+  --blue: #3182F6;
+  --red: #F04452;
+
+  /* Accessible text colors */
+  --blue-text: #155FC9;
+  --red-text: #B92C3B;
+
+  /* Supporting colors */
+  --line: #E5E8EB;
+  --line-soft: #F2F4F6;
+  --surface: #E9ECEF;
+  --blue-soft: #E8F1FF;
   --red-soft: #FFEEF0;
-  --font: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Shape */
+  --radius-card: 16px;
+  --radius-button: 12px;
+  --radius-small: 8px;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html { -webkit-text-size-adjust: 100%; }
 
 html, body {
   margin: 0;
@@ -33,96 +58,114 @@ html, body {
   font-family: var(--font);
   overflow-x: hidden;
   word-break: keep-all;
-  -webkit-font-smoothing: antialiased;
 }
+
+body {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+button, input, select, textarea { font-family: inherit; }
+input::placeholder { color: var(--placeholder); opacity: 1; }
+b, strong { font-weight: 700; }
 
 .app {
   max-width: 480px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: max(12px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  padding: max(20px, env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
 }
 
-.screen { display: none; flex-direction: column; flex: 1; gap: 14px; }
+.screen { display: none; flex-direction: column; flex: 1; gap: 12px; }
 .screen.active { display: flex; }
-#screen-game { min-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - 24px - env(safe-area-inset-bottom)); }
+#screen-game { min-height: calc(100dvh - max(20px, env(safe-area-inset-top)) - 16px - env(safe-area-inset-bottom)); }
 #screen-game .arena { flex: 1; }
 
 /* ============ START ============ */
-.start-center { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding-bottom: 12px; }
+.start-center { flex: 1; display: flex; flex-direction: column; }
 
-.brand h1 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; }
-.brand p { margin: 10px 0 0; font-size: 16px; color: var(--sub); line-height: 1.5; letter-spacing: -0.01em; }
+.brand h1 { margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
+.brand p { margin: 4px 0 0; font-size: 14px; font-weight: 400; color: var(--sub); line-height: 1.4; letter-spacing: -0.01em; }
 
-.mode-stack { display: flex; flex-direction: column; gap: 10px; }
+.start-center > .rules-card { margin-top: 14px; }
+.mode-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .mode-btn {
-  appearance: none; width: 100%; border: 1px solid var(--line); background: var(--card);
-  border-radius: 18px; padding: 18px 20px; text-align: left; cursor: pointer;
-  display: flex; align-items: center; justify-content: space-between;
+  appearance: none; width: 100%; min-height: 68px; border: 1px solid var(--line); background: var(--card);
+  border-radius: var(--radius-card); padding: 12px 16px; text-align: left; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
   transition: transform 0.1s ease, background 0.12s ease; font-family: var(--font); color: var(--ink);
 }
 .mode-btn:active { transform: scale(0.985); background: #f9fafb; }
 .mode-btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
 .mode-btn.primary:active { background: #2c3540; }
-.mode-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
-.mode-sub { font-size: 13px; color: var(--sub); margin-top: 3px; }
-.mode-btn.primary .mode-sub { color: rgba(255, 255, 255, 0.72); }
-.mode-arrow { font-size: 20px; opacity: 0.45; }
+.mode-title { font-size: 18px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; }
+.mode-sub { font-size: 13.5px; font-weight: 400; color: var(--sub); margin-top: 4px; line-height: 1.4; }
+.mode-btn.primary .mode-sub { color: var(--on-dark-sub); }
+.mode-arrow { flex: none; font-size: 22px; line-height: 1; color: var(--muted); }
+.mode-btn.primary .mode-arrow { color: var(--on-dark-sub); }
 
-.vis-toggle { background: var(--card); border-radius: 16px; border: 1px solid var(--line); padding: 14px 16px 12px; }
-.vis-label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
-.vis-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--bg); padding: 3px; border-radius: 12px; }
+.vis-toggle { background: var(--card); border-radius: var(--radius-card); border: 1px solid var(--line); padding: 12px; }
+.vis-label { display: block; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; margin-bottom: 8px; }
+.vis-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--bg); padding: 3px; border-radius: var(--radius-button); }
 .vis-opt {
   appearance: none; border: none; background: transparent; color: var(--sub); font-family: var(--font);
-  font-size: 13px; font-weight: 700; padding: 10px 4px; border-radius: 9px; cursor: pointer; min-height: 44px;
+  font-size: 14px; font-weight: 600; line-height: 1.3; padding: 8px 4px; border-radius: var(--radius-small); cursor: pointer;
+  min-height: 44px; letter-spacing: 0;
 }
-.vis-opt.selected { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
-.vis-desc { margin: 8px 2px 0; font-size: 12.5px; color: var(--sub); line-height: 1.45; }
+.vis-opt.selected { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+.vis-desc { margin: 6px 2px 0; font-size: 13.5px; font-weight: 400; color: var(--sub); line-height: 1.4; }
 
-.mini-stats { text-align: center; font-size: 13px; color: var(--muted); font-weight: 600; }
+.start-center > .vis-toggle { margin-top: 12px; }
+.mini-stats { margin-top: 10px; text-align: center; font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.4; }
 
 /* ============ NAV / LOBBY ============ */
 .nav { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .nav-btn {
   appearance: none; border: none; background: transparent; color: var(--sub); font-family: var(--font);
-  font-size: 15px; font-weight: 600; padding: 8px 4px; cursor: pointer; min-height: 44px;
+  font-size: 14px; font-weight: 600; padding: 8px 4px; cursor: pointer; min-height: 44px; letter-spacing: 0;
 }
-.nav-round { font-size: 14px; font-weight: 700; color: var(--ink); background: var(--card); border: 1px solid var(--line); padding: 6px 14px; border-radius: 999px; }
+.nav-title { font-size: 18px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; color: var(--ink); }
 
-.card-sheet { background: var(--card); border-radius: 22px; padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; }
-.sheet-title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
-.sheet-desc { margin: 0; font-size: 14px; color: var(--sub); line-height: 1.5; }
+.card-sheet {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card);
+  padding: 16px; display: flex; flex-direction: column; gap: 12px;
+}
+.sheet-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; }
+.sheet-desc { margin: 0; font-size: 15px; font-weight: 400; color: var(--sub); line-height: 1.5; letter-spacing: -0.01em; }
 .code-input {
-  width: 100%; height: 58px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg);
-  color: var(--ink); font-family: var(--font); font-size: 28px; font-weight: 800; text-align: center;
-  letter-spacing: 6px; outline: none;
+  width: 100%; height: 52px; border: 1.5px solid var(--line); border-radius: var(--radius-button); background: var(--bg);
+  color: var(--ink); font-family: var(--font); font-size: 20px; font-weight: 600; line-height: 1.25; text-align: center;
+  letter-spacing: 0.04em; outline: none; padding: 0 12px;
 }
 .code-input:focus { border-color: var(--blue); background: #fff; }
-.err-txt { font-size: 13px; color: var(--red); font-weight: 600; text-align: center; min-height: 18px; }
+.err-txt { font-size: 14px; color: var(--red-text); font-weight: 500; line-height: 1.35; text-align: center; min-height: 19px; }
 
 /* ============ BUTTONS ============ */
 .primary-btn {
-  appearance: none; width: 100%; min-height: 54px; border: none; border-radius: 16px; background: var(--blue);
-  color: #fff; font-family: var(--font); font-size: 17px; font-weight: 700; cursor: pointer;
-  transition: transform 0.08s ease;
+  appearance: none; width: 100%; min-height: 48px; padding: 0 16px; border: none; border-radius: var(--radius-button);
+  background: var(--blue-text); color: #fff; font-family: var(--font); font-size: 16px; font-weight: 700;
+  line-height: 1.25; letter-spacing: -0.01em; cursor: pointer; transition: transform 0.08s ease;
 }
 .primary-btn:active { transform: scale(0.985); }
 .primary-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.primary-btn.red { background: var(--red); }
+.primary-btn.red { background: var(--red-text); }
 .primary-btn.dark { background: var(--ink); }
 .primary-btn.soft { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
 .soft-btn {
-  appearance: none; display: flex; align-items: center; justify-content: center; min-height: 50px;
-  border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
-  font-family: var(--font); font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
+  appearance: none; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 12px;
+  border-radius: var(--radius-button); border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  font-family: var(--font); font-size: 15px; font-weight: 600; line-height: 1.3; text-decoration: none; cursor: pointer;
 }
 
 /* ============ ARENA ============ */
 .arena {
   background: var(--card);
-  border-radius: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   padding: 8px 16px 16px;
   display: flex;
   flex-direction: column;
@@ -132,19 +175,19 @@ html, body {
 .head-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
 .ghost-btn {
   appearance: none; border: none; background: transparent; color: var(--sub); font-family: var(--font);
-  font-size: 14px; font-weight: 600; padding: 8px 6px; margin-left: -6px; min-height: 44px; text-align: left; cursor: pointer;
+  font-size: 13px; font-weight: 600; letter-spacing: 0; padding: 8px 6px; margin-left: -6px; min-height: 44px; text-align: left; cursor: pointer;
 }
-.round-ind { font-size: 16px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.round-ind { font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .round-ind .rmax { color: var(--muted); font-weight: 700; }
-.room-tag { text-align: right; font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.room-tag { text-align: right; font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 .board { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 2px; }
 .side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .side.opp { align-items: flex-end; text-align: right; }
 .side-top { display: flex; align-items: baseline; gap: 6px; }
-.who { font-size: 14px; font-weight: 800; color: var(--blue); }
-.side.opp .who { color: var(--red); }
-.wins { font-size: 12px; font-weight: 700; color: var(--muted); }
+.who { font-size: 14px; font-weight: 700; color: var(--blue-text); }
+.side.opp .who { color: var(--red-text); }
+.wins { font-size: 14px; font-weight: 600; color: var(--muted); line-height: 1.3; }
 .pips { display: flex; gap: 4px; }
 .side.opp .pips { flex-direction: row-reverse; }
 .pip { width: 22px; height: 7px; border-radius: 2px; background: var(--line); transition: background 0.2s ease; }
@@ -155,7 +198,7 @@ html, body {
 
 .coins-line { display: flex; align-items: baseline; gap: 4px; }
 .coins-num { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
-.coins-unit { font-size: 12px; font-weight: 600; color: var(--muted); }
+.coins-unit { font-size: 14px; font-weight: 500; color: var(--muted); line-height: 1.3; }
 .gauge { height: 5px; border-radius: 999px; background: var(--line); overflow: hidden; width: 100%; }
 .gauge-fill { height: 100%; border-radius: 999px; width: 100%; transition: width 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .side.me .gauge-fill { background: var(--blue); }
@@ -165,26 +208,26 @@ html, body {
 .timer-row.off { visibility: hidden; }
 .timer-track { flex: 1; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .timer-fill { height: 100%; width: 100%; border-radius: 999px; background: var(--ink); transition: width 0.12s linear, background 0.2s; }
-.timer-num { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 46px; text-align: right; }
+.timer-num { font-size: 16px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; min-width: 46px; text-align: right; }
 .timer-row.danger .timer-fill { background: var(--red); }
-.timer-row.danger .timer-num { color: var(--red); }
+.timer-row.danger .timer-num { color: var(--red-text); }
 
 .strip { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; }
 .rchip {
   height: 22px; border-radius: 6px; background: var(--line-soft); border: 1px solid var(--line);
   display: flex; align-items: center; justify-content: center;
-  font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums;
+  font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums;
 }
-.rchip.win { background: var(--blue); border-color: var(--blue); color: #fff; }
-.rchip.lose { background: var(--red); border-color: var(--red); color: #fff; }
+.rchip.win { background: var(--blue-text); border-color: var(--blue-text); color: #fff; }
+.rchip.lose { background: var(--red-text); border-color: var(--red-text); color: #fff; }
 .rchip.draw { background: var(--muted); border-color: var(--muted); color: #fff; }
 .rchip.now { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 
 .stage {
   position: relative;
-  border-radius: 20px;
+  border-radius: var(--radius-card);
   background: var(--bg);
-  padding: 16px 14px 14px;
+  padding: 16px 12px 12px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -199,37 +242,37 @@ html, body {
 .pane.on { display: flex; }
 
 /* input */
-.pane-tag { text-align: center; font-size: 13px; font-weight: 800; margin-bottom: 2px; }
-.pane-tag.p1 { color: var(--blue); }
-.pane-tag.p2 { color: var(--red); }
+.pane-tag { text-align: center; font-size: 14px; font-weight: 700; line-height: 1.3; letter-spacing: 0; margin-bottom: 2px; }
+.pane-tag.p1 { color: var(--blue-text); }
+.pane-tag.p2 { color: var(--red-text); }
 .bet-wrap { display: flex; justify-content: center; margin-top: auto; padding-top: 6px; }
 .bet-field {
   width: 100%; max-width: 280px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px;
-  background: #fff; border: 2px solid #c5d0dd; border-radius: 22px; padding: 6px 14px 11px; cursor: text;
-  box-shadow: 0 3px 10px rgba(25, 31, 40, 0.06);
+  background: #fff; border: 2px solid #c5d0dd; border-radius: var(--radius-card); padding: 6px 14px 11px; cursor: text;
+  box-shadow: 0 1px 2px rgba(25, 31, 40, 0.04);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 .bet-field:focus-within {
   border-color: var(--blue);
-  box-shadow: 0 0 0 4px rgba(49, 130, 246, 0.18), 0 3px 10px rgba(25, 31, 40, 0.06);
+  box-shadow: 0 0 0 4px rgba(49, 130, 246, 0.18);
 }
 .bet-field.error { border-color: var(--red); box-shadow: 0 0 0 4px rgba(240, 68, 82, 0.12); }
 #bid-input {
   width: 100%; height: 66px; border: none; background: transparent; color: var(--ink); font-family: var(--font);
-  font-size: 56px; font-weight: 800; text-align: center; letter-spacing: -0.02em; outline: none; padding: 0;
+  font-size: 56px; font-weight: 800; text-align: center; letter-spacing: -0.02em; line-height: 1.1; outline: none; padding: 0;
   caret-color: var(--blue); font-variant-numeric: tabular-nums;
 }
-#bid-input::placeholder { color: #9aa5b1; font-size: 30px; font-weight: 700; letter-spacing: -0.01em; }
+#bid-input::placeholder { color: var(--placeholder); font-size: 30px; font-weight: 700; letter-spacing: -0.01em; opacity: 1; }
 .bet-sub {
-  display: inline-block; font-size: 12.5px; font-weight: 700; color: var(--blue); letter-spacing: -0.01em;
-  background: var(--blue-soft); padding: 4px 10px; border-radius: 999px; line-height: 1.3; text-align: center;
+  display: inline-block; font-size: 14px; font-weight: 400; color: var(--blue-text); letter-spacing: 0;
+  background: var(--blue-soft); padding: 4px 10px; border-radius: 999px; line-height: 1.35; text-align: center;
 }
-.bet-hint { text-align: center; font-size: 13px; font-weight: 700; color: var(--sub); min-height: 18px; margin-top: 8px; }
-.bet-hint.error { color: var(--red); }
+.bet-hint { text-align: center; font-size: 14px; font-weight: 500; color: var(--sub); line-height: 1.35; min-height: 19px; margin-top: 8px; }
+.bet-hint.error { color: var(--red-text); }
 .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: auto; padding-top: 12px; }
 .chip {
-  appearance: none; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
-  color: var(--ink); font-family: var(--font); font-size: 15px; font-weight: 700; cursor: pointer;
+  appearance: none; min-height: 44px; border: 1px solid var(--line); border-radius: var(--radius-button); background: var(--card);
+  color: var(--ink); font-family: var(--font); font-size: 15px; font-weight: 600; line-height: 1.25; cursor: pointer;
 }
 .chip:active { background: var(--line); }
 #btn-submit { margin-top: 12px; }
@@ -237,17 +280,17 @@ html, body {
 /* reveal */
 .rv-nums { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: auto; padding-top: 4px; }
 .rv-col { flex: 1; text-align: center; min-width: 0; }
-.rv-who { font-size: 13px; font-weight: 700; color: var(--sub); margin-bottom: 2px; }
+.rv-who { font-size: 13px; font-weight: 600; color: var(--sub); margin-bottom: 2px; }
 .rv-val { font-size: 52px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .rv-col.me .rv-val { color: var(--blue); }
 .rv-col.opp .rv-val { color: var(--red); }
-.rv-mid { font-size: 14px; font-weight: 800; color: var(--muted); }
+.rv-mid { font-size: 14px; font-weight: 700; color: var(--muted); }
 .rv-word { text-align: center; font-size: 42px; font-weight: 800; letter-spacing: -0.03em; margin-top: 12px; line-height: 1.1; }
 .arena[data-outcome="blue"] .rv-word { color: var(--blue); }
 .arena[data-outcome="red"] .rv-word { color: var(--red); }
 .arena[data-outcome="draw"] .rv-word { color: #4e5968; }
-.rv-sub { text-align: center; font-size: 14px; font-weight: 600; color: var(--sub); margin-top: 4px; min-height: 20px; }
-.rv-foot { text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: auto; padding-top: 12px; }
+.rv-sub { text-align: center; font-size: 14px; font-weight: 500; line-height: 1.35; color: var(--sub); margin-top: 4px; min-height: 20px; }
+.rv-foot { text-align: center; font-size: 13px; font-weight: 400; line-height: 1.4; color: var(--muted); margin-top: auto; padding-top: 12px; }
 .anim { animation: rvPop 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
 .rv-word.anim { animation: wordIn 0.22s ease 0.22s both; }
 .rv-sub.anim { animation: wordIn 0.22s ease 0.28s both; }
@@ -256,74 +299,82 @@ html, body {
 #btn-next { margin-top: auto; }
 
 /* wait */
-.wait-title { text-align: center; font-size: 14px; font-weight: 700; color: var(--sub); margin-top: auto; }
-.wait-main { text-align: center; font-size: 56px; font-weight: 800; line-height: 1.15; margin-top: 6px; font-variant-numeric: tabular-nums; color: var(--ink); }
-.wait-sub { text-align: center; font-size: 14px; font-weight: 600; color: var(--sub); margin-top: 10px; margin-bottom: auto; line-height: 1.5; }
-.wait-link { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; word-break: break-all; line-height: 1.4; -webkit-user-select: all; user-select: all; }
-.wait-rules { display: none; margin-top: 16px; padding: 13px 14px 14px; border-radius: 16px; }
+.wait-title { text-align: center; font-size: 14px; font-weight: 600; color: var(--sub); margin-top: auto; }
+.wait-main { text-align: center; font-size: 56px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; margin-top: 6px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.wait-sub { text-align: center; font-size: 15px; font-weight: 400; letter-spacing: -0.01em; color: var(--sub); margin-top: 10px; margin-bottom: auto; line-height: 1.5; }
+.wait-link { text-align: center; font-size: 14px; font-weight: 500; color: var(--muted); margin-top: 10px; word-break: break-all; line-height: 1.4; -webkit-user-select: all; user-select: all; }
+.wait-rules { display: none; margin-top: 16px; padding: 12px; border-radius: var(--radius-card); }
 .wait-rules.on { display: block; }
-.wait-rules .rule-item { font-size: 13px; }
 
 /* shield */
-.shield-title { font-size: 26px; font-weight: 800; text-align: center; margin: auto 0 8px; letter-spacing: -0.02em; }
-.shield-sub { font-size: 14px; color: var(--sub); text-align: center; line-height: 1.55; }
-.shield-note { text-align: center; font-size: 13px; font-weight: 700; color: var(--red); margin-top: 10px; min-height: 18px; margin-bottom: auto; }
+.shield-title { font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; text-align: center; margin: auto 0 8px; }
+.shield-sub { font-size: 15px; font-weight: 400; letter-spacing: -0.01em; color: var(--sub); text-align: center; line-height: 1.5; }
+.shield-note { text-align: center; font-size: 14px; font-weight: 500; line-height: 1.35; color: var(--red-text); margin-top: 10px; min-height: 19px; margin-bottom: auto; }
 #btn-p2-ready { margin-top: auto; }
 
 /* ============ RESULT ============ */
-.res-hero { text-align: center; padding: 14px 0 2px; }
-.res-kicker { display: inline-block; font-size: 13px; font-weight: 700; color: var(--sub); padding: 5px 12px; border-radius: 999px; background: #e9ecef; }
-.res-title { margin: 8px 0 0; font-size: 42px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
-.res-title.p1 { color: var(--blue); }
-.res-title.p2 { color: var(--red); }
+.res-hero { text-align: center; padding: 12px 0 2px; }
+.res-kicker { display: inline-block; font-size: 13px; font-weight: 600; color: var(--sub); padding: 5px 12px; border-radius: 999px; background: var(--surface); }
+.res-title { margin: 8px 0 0; font-size: 36px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.res-title.p1 { color: var(--blue-text); }
+.res-title.p2 { color: var(--red-text); }
 .res-score { font-size: 26px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
-.res-meta { font-size: 13px; color: var(--sub); margin-top: 4px; }
+.res-meta { font-size: 13px; font-weight: 400; line-height: 1.4; color: var(--sub); margin-top: 4px; }
 .res-series {
-  display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--ink);
+  display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 400; color: var(--ink);
   background: var(--card); border: 1px solid var(--line); padding: 8px 13px; border-radius: 999px;
 }
 .res-highlight {
-  background: var(--card); border-radius: 16px; padding: 14px 16px; font-size: 14px; font-weight: 700;
-  text-align: center; line-height: 1.45;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px 16px;
+  font-size: 15px; font-weight: 500; letter-spacing: -0.01em; text-align: center; line-height: 1.45;
 }
-.chart-card { background: var(--card); border-radius: 18px; padding: 16px; }
-.chart-lbl { font-size: 13px; font-weight: 600; color: var(--sub); margin: 0 0 10px; }
-.log-card { background: var(--card); border-radius: 18px; padding: 4px 14px; }
+.chart-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 16px; }
+.chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+.chart-lbl { font-size: 13px; font-weight: 600; color: var(--sub); line-height: 1.3; }
+.chart-legend { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 400; color: var(--sub); line-height: 1.3; }
+.lg-item { display: inline-flex; align-items: center; gap: 4px; }
+.lg-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.lg-dot.me { background: var(--blue); }
+.lg-dot.opp { background: var(--red); }
+#res-chart svg { display: block; width: 100%; height: auto; }
+.log-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 4px 14px; }
 .log-row {
   display: grid; grid-template-columns: 32px 1fr 44px 1fr 40px; align-items: center; gap: 6px;
-  padding: 9px 0; border-bottom: 1px solid var(--line-soft); font-size: 16px; font-weight: 700;
+  padding: 9px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .log-row:last-child { border-bottom: none; }
-.log-row.head { font-size: 11px; font-weight: 700; color: var(--muted); padding: 8px 0 6px; }
-.lr-n { font-size: 12px; color: var(--muted); font-weight: 700; }
+.log-row.head { font-size: 13px; font-weight: 600; color: var(--muted); padding: 8px 0 6px; }
+.lr-n { font-size: 13px; color: var(--muted); font-weight: 600; }
 .lr-me { text-align: right; }
-.lr-gap { text-align: center; font-size: 12px; color: var(--muted); font-weight: 700; }
+.lr-gap { text-align: center; font-size: 13px; color: var(--muted); font-weight: 600; }
 .lr-opp { text-align: left; }
-.lr-res { text-align: center; font-size: 12px; font-weight: 800; border-radius: 6px; padding: 4px 0; }
-.lr-res.win { background: var(--blue-soft); color: var(--blue); }
-.lr-res.lose { background: var(--red-soft); color: var(--red); }
+.lr-res { text-align: center; font-size: 13px; font-weight: 700; border-radius: 6px; padding: 4px 0; }
+.lr-res-head { text-align: center; }
+.lr-res.win { background: var(--blue-soft); color: var(--blue-text); }
+.lr-res.lose { background: var(--red-soft); color: var(--red-text); }
 .lr-res.draw { background: var(--line-soft); color: var(--sub); }
+.rematch-note { text-align: center; font-size: 13px; font-weight: 400; line-height: 1.4; color: var(--sub); margin-top: -4px; }
 .res-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 /* ============ RULES ============ */
 .rules-card {
-  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-  padding: 14px 16px 15px; text-align: left;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card);
+  padding: 12px; text-align: left;
 }
-.rules-title { font-size: 12.5px; font-weight: 800; color: var(--muted); letter-spacing: 0.01em; margin: 0 0 9px; }
-.rules-list { display: flex; flex-direction: column; gap: 9px; }
-.rule-item { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; line-height: 1.42; color: var(--sub); letter-spacing: -0.01em; }
-.rule-item b { color: var(--ink); font-weight: 800; }
+.rules-title { font-size: 15px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); margin: 0 0 8px; }
+.rules-list { display: flex; flex-direction: column; gap: 6px; }
+.rule-item { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; font-weight: 500; line-height: 1.42; color: var(--sub); letter-spacing: -0.01em; }
+.rule-item b { color: var(--ink); font-weight: 700; }
 .rule-dot {
-  flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 7px;
-  background: var(--blue-soft); color: var(--blue); font-size: 11px; font-weight: 800;
+  flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 6px;
+  background: var(--blue-soft); color: var(--blue-text); font-size: 12px; font-weight: 700;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .rules-mini {
   appearance: none; flex: none; border: 1px solid var(--line); background: var(--card); color: var(--sub);
-  font-family: var(--font); font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px;
-  cursor: pointer; min-height: 32px; white-space: nowrap; letter-spacing: -0.01em;
+  font-family: var(--font); font-size: 13px; font-weight: 600; line-height: 1.3; padding: 6px 10px; border-radius: 999px;
+  cursor: pointer; min-height: 32px; white-space: nowrap; letter-spacing: 0;
 }
 .rules-mini:active { background: var(--line-soft); }
 
@@ -332,21 +383,21 @@ html, body {
 .rules-backdrop { position: absolute; inset: 0; background: rgba(25, 31, 40, 0.45); }
 .rules-sheet {
   position: relative; width: 100%; max-width: 480px; background: var(--card);
-  border-radius: 24px 24px 0 0; padding: 20px 20px calc(18px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0; padding: 20px 16px calc(16px + env(safe-area-inset-bottom));
   display: flex; flex-direction: column; gap: 14px;
   animation: sheetUp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 @keyframes sheetUp { from { transform: translateY(28px); opacity: 0.5; } to { transform: none; opacity: 1; } }
 .rules-sheet-head { display: flex; align-items: center; justify-content: space-between; }
-.rules-sheet-title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.rules-sheet-title { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; }
 .rules-close {
   appearance: none; border: none; background: var(--line-soft); color: var(--sub);
-  width: 36px; height: 36px; border-radius: 50%; font-size: 15px; font-weight: 700; cursor: pointer;
+  width: 36px; height: 36px; border-radius: 50%; font-size: 15px; font-weight: 600; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; font-family: var(--font);
 }
-.rules-note { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.45; }
+.rules-note { margin: 0; font-size: 13.5px; font-weight: 400; color: var(--muted); line-height: 1.45; }
 .rules-sheet .rule-item { font-size: 14.5px; }
-.rules-sheet .rule-dot { width: 20px; height: 20px; border-radius: 8px; font-size: 11.5px; }
+.rules-sheet .rule-dot { width: 20px; height: 20px; border-radius: 7px; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -357,7 +408,7 @@ html, body {
     <div class="start-center">
       <div class="brand">
         <h1>코인 심리전</h1>
-        <p>100코인으로 붙는 1:1 동시 심리전</p>
+        <p>100코인으로 겨루는 1:1 심리전</p>
       </div>
 
       <div class="rules-card">
@@ -368,26 +419,26 @@ html, body {
       <div class="mode-stack">
         <button type="button" class="mode-btn primary" id="btn-single">
           <div>
-            <div class="mode-title">싱글플레이</div>
-            <div class="mode-sub">성향을 숨긴 AI와 1:1</div>
+            <div class="mode-title">혼자 하기</div>
+            <div class="mode-sub">AI와 1:1 대전</div>
           </div>
           <span class="mode-arrow">›</span>
         </button>
 
         <button type="button" class="mode-btn" id="btn-multi">
           <div>
-            <div class="mode-title">멀티플레이</div>
-            <div class="mode-sub">온라인 1:1 방 코드 · 한 폰 2인 대전</div>
+            <div class="mode-title">친구와 하기</div>
+            <div class="mode-sub">온라인 또는 휴대폰 한 대로 대전</div>
           </div>
           <span class="mode-arrow">›</span>
         </button>
       </div>
 
       <div class="vis-toggle">
-        <span class="vis-label">상대 코인·베팅 보기</span>
+        <span class="vis-label">상대 코인 보기</span>
         <div class="vis-switch">
           <button type="button" class="vis-opt selected" data-vis="hidden">비공개 (기본)</button>
-          <button type="button" class="vis-opt" data-vis="open">공개 (쉬운 모드)</button>
+          <button type="button" class="vis-opt" data-vis="open">공개 (쉬움)</button>
         </div>
         <p class="vis-desc" id="vis-desc"></p>
       </div>
@@ -400,34 +451,34 @@ html, body {
   <section id="screen-lobby" class="screen">
     <div class="nav">
       <button type="button" class="nav-btn" id="btn-lobby-back">‹ 뒤로</button>
-      <span class="nav-round">멀티플레이</span>
+      <span class="nav-title">친구와 하기</span>
       <span style="width:48px;"></span>
     </div>
 
     <div class="card-sheet">
-      <h2 class="sheet-title">온라인 1:1 방 만들기</h2>
-      <p class="sheet-desc">4자리 방 코드가 만들어져요. 방 코드나 초대 링크를 카톡으로 보내면 친구가 탭 한 번으로 입장해요.</p>
-      <div class="vis-toggle" style="background:var(--bg);border-color:transparent;padding:12px 12px 10px;">
-        <span class="vis-label">상대 코인·베팅 보기</span>
-        <div class="vis-switch" style="background:#e9ecef;">
+      <h2 class="sheet-title">온라인 대전</h2>
+      <p class="sheet-desc">방 코드나 초대 링크를 친구에게 보내세요.</p>
+      <div class="vis-toggle" style="background:var(--bg);border-color:transparent;">
+        <span class="vis-label">상대 코인 보기</span>
+        <div class="vis-switch" style="background:var(--surface);">
           <button type="button" class="vis-opt selected" data-vis="hidden">비공개 (기본)</button>
-          <button type="button" class="vis-opt" data-vis="open">공개 (쉬운 모드)</button>
+          <button type="button" class="vis-opt" data-vis="open">공개 (쉬움)</button>
         </div>
       </div>
       <button type="button" class="primary-btn" id="btn-create-room">방 만들기</button>
     </div>
 
     <div class="card-sheet">
-      <h2 class="sheet-title">코드로 입장하기</h2>
+      <h2 class="sheet-title">방 코드 입력</h2>
       <input id="join-code-input" class="code-input" type="text" inputmode="numeric" maxlength="6" placeholder="0000" autocomplete="off">
       <div id="lobby-err" class="err-txt"></div>
-      <button type="button" class="primary-btn dark" id="btn-join-room">입장하기</button>
+      <button type="button" class="primary-btn dark" id="btn-join-room">방 들어가기</button>
     </div>
 
     <div class="card-sheet">
-      <h2 class="sheet-title">한 폰으로 둘이 하기</h2>
-      <p class="sheet-desc">같은 자리에서 폰을 번갈아 넘기며 바로 붙어요.</p>
-      <button type="button" class="primary-btn soft" id="btn-local-multi">한 폰 2인 대전 시작</button>
+      <h2 class="sheet-title">휴대폰 한 대로 둘이 하기</h2>
+      <p class="sheet-desc">휴대폰을 번갈아 가며 코인을 내세요.</p>
+      <button type="button" class="primary-btn soft" id="btn-local-multi">2인 대전 시작</button>
     </div>
   </section>
 
@@ -439,7 +490,7 @@ html, body {
         <div class="round-ind"><span id="round-now">R1</span><span class="rmax"> / 9</span></div>
         <div class="head-right">
           <span class="room-tag" id="room-tag"></span>
-          <button type="button" class="rules-mini" id="btn-rules">? 규칙</button>
+          <button type="button" class="rules-mini" id="btn-rules">규칙</button>
         </div>
       </div>
 
@@ -471,8 +522,8 @@ html, body {
           <div class="pane-tag" id="input-tag" style="display:none;"></div>
           <div class="bet-wrap">
             <label class="bet-field" id="bet-field" for="bid-input">
-              <input id="bid-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="숫자 입력" autocomplete="off" enterkeyhint="done" aria-label="베팅할 코인 숫자">
-              <span class="bet-sub" id="bet-sub">탭해서 직접 입력하세요 · 0~100</span>
+              <input id="bid-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="낼 코인 수" autocomplete="off" enterkeyhint="done" aria-label="낼 코인 수">
+              <span class="bet-sub" id="bet-sub">0~100코인</span>
             </label>
           </div>
           <div class="bet-hint" id="field-hint"></div>
@@ -482,7 +533,7 @@ html, body {
             <button type="button" class="chip" data-q="25">25</button>
             <button type="button" class="chip" data-q="all">전부</button>
           </div>
-          <button type="button" class="primary-btn" id="btn-submit" disabled>숫자 입력</button>
+          <button type="button" class="primary-btn" id="btn-submit" disabled>코인 수 입력</button>
         </div>
 
         <!-- 동시 공개 -->
@@ -501,7 +552,7 @@ html, body {
           <div class="rv-word anim" id="rv-word">승리</div>
           <div class="rv-sub anim" id="rv-sub"></div>
           <button type="button" class="primary-btn dark" id="btn-next">다음 라운드</button>
-          <div class="rv-foot" id="rv-foot" style="display:none;">다음 라운드 준비 중…</div>
+          <div class="rv-foot" id="rv-foot" style="display:none;">다음 라운드 준비 중</div>
         </div>
 
         <!-- 대기 -->
@@ -519,19 +570,19 @@ html, body {
 
         <!-- 한 폰 2인: 넘기기 -->
         <div class="pane" id="pane-shield">
-          <div class="shield-title">P1 선택 완료</div>
-          <div class="shield-sub">폰을 P2에게 넘겨 주세요.<br>P1이 고른 숫자는 아직 비밀이에요.</div>
+          <div class="shield-title">P1 코인 내기 완료</div>
+          <div class="shield-sub">P2에게 휴대폰을 넘겨 주세요.<br>P1이 낸 코인은 비밀이에요.</div>
           <div class="shield-note" id="shield-note"></div>
-          <button type="button" class="primary-btn red" id="btn-p2-ready">P2 선택 시작</button>
+          <button type="button" class="primary-btn red" id="btn-p2-ready">P2 시작</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- RESULT / 복기 -->
+  <!-- RESULT -->
   <section id="screen-result" class="screen">
     <div class="res-hero">
-      <span class="res-kicker" id="res-kicker">5승 선취</span>
+      <span class="res-kicker" id="res-kicker">5승 달성</span>
       <h2 class="res-title" id="res-title">승리</h2>
       <div class="res-score"><span id="res-w1">0</span> : <span id="res-w2">0</span></div>
       <div class="res-meta" id="res-meta"></div>
@@ -541,32 +592,39 @@ html, body {
     <div class="res-highlight" id="res-highlight"></div>
 
     <div class="chart-card">
-      <div class="chart-lbl" id="chart-lbl">라운드별 베팅</div>
+      <div class="chart-head">
+        <div class="chart-lbl" id="chart-lbl">라운드별 사용 코인</div>
+        <div class="chart-legend">
+          <span class="lg-item"><i class="lg-dot me"></i><span id="lg-me">나</span></span>
+          <span class="lg-item"><i class="lg-dot opp"></i><span id="lg-opp">상대</span></span>
+        </div>
+      </div>
       <div id="res-chart"></div>
     </div>
 
     <div class="log-card" id="res-log"></div>
 
-    <button type="button" class="primary-btn" id="btn-rematch">원터치 재대결</button>
+    <button type="button" class="primary-btn" id="btn-rematch">재대결</button>
+    <div class="rematch-note" id="rematch-note" style="display:none;"></div>
     <div class="res-actions">
-      <a class="soft-btn" id="btn-save-img" download="coin-duel.png">결과 저장</a>
+      <a class="soft-btn" id="btn-save-img" download="coin-duel.png">이미지 저장</a>
       <button type="button" class="soft-btn" id="btn-menu">처음으로</button>
     </div>
   </section>
 
 </div>
 
-<!-- ? 규칙 시트 -->
+<!-- 규칙 시트 -->
 <div class="rules-modal" id="rules-modal" aria-hidden="true">
   <div class="rules-backdrop" id="rules-backdrop"></div>
   <div class="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="rules-sheet-title">
     <div class="rules-sheet-head">
-      <h2 class="rules-sheet-title" id="rules-sheet-title">게임 규칙</h2>
-      <button type="button" class="rules-close" id="btn-rules-close" aria-label="규칙 닫기">✕</button>
+      <h2 class="rules-sheet-title" id="rules-sheet-title">게임 방법</h2>
+      <button type="button" class="rules-close" id="btn-rules-close" aria-label="닫기">✕</button>
     </div>
     <div class="rules-list"></div>
-    <p class="rules-note">규칙을 보는 동안에도 라운드 타이머는 계속 흘러요.</p>
-    <button type="button" class="primary-btn" id="btn-rules-ok">알겠어요</button>
+    <p class="rules-note">게임 방법을 보는 동안에도 시간은 줄어들어요.</p>
+    <button type="button" class="primary-btn" id="btn-rules-ok">대결 계속하기</button>
   </div>
 </div>
 
@@ -587,12 +645,12 @@ html, body {
 
   const $ = id => document.getElementById(id);
 
-  /* ---------- 게임 방법 (첫 화면 · 대기 화면 · ? 규칙 시트 공용) ---------- */
+  /* ---------- 게임 방법 (첫 화면 · 대기 화면 · 규칙 시트 공용) ---------- */
   const RULES = [
-    '<b>100코인</b>으로 시작 · 최대 <b>9라운드</b>',
-    '매 라운드 <b>비공개로 베팅</b> · 낸 만큼 코인 차감',
-    '<b>더 많이 낸 쪽 +1승</b> (동률 무승부) · <b>5승 선취</b> 또는 9라운드 종료 시 승수 우세 승리',
-    '12초 안에 안 내면 <b>0코인</b> 자동 제출'
+    '<b>100코인</b>으로 시작, 최대 <b>9라운드</b>',
+    '매번 <b>동시에 몰래</b> 내요.<br>낸 만큼 코인이 줄어요.',
+    '<b>더 많이 내면 1승</b>, 같으면 무승부.<br>먼저 <b>5승</b> / 9R 후 더 많이 이기면 승리',
+    '<b>12초</b> 안에 안 내면 자동 <b>0코인</b>'
   ];
   document.querySelectorAll('.rules-list').forEach(el => {
     el.innerHTML = RULES.map((t, i) => `<div class="rule-item"><span class="rule-dot">${i + 1}</span><span>${t}</span></div>`).join('');
@@ -650,7 +708,7 @@ html, body {
     return fetch(apiUrl(path), opts);
   }
   function apiErrorText() {
-    return API_BASE ? '서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.' : '서버에 연결할 수 없어요. (API_BASE 설정을 확인해 주세요)';
+    return API_BASE ? '서버에 연결할 수 없어요. 다시 시도해요.' : '서버에 연결할 수 없어요.';
   }
   function inviteUrl(code) {
     const c = code || (state && state.roomCode) || '';
@@ -695,10 +753,10 @@ html, body {
   function refreshVisUI() {
     document.querySelectorAll('.vis-opt').forEach(b => b.classList.toggle('selected', b.dataset.vis === visMode));
     $('vis-desc').textContent = visMode === 'hidden'
-      ? '경기 중엔 승·패·무만 보이고, 상대 숫자는 경기 종료 후 복기에서 전부 공개돼요.'
-      : '쉬운 모드: 상대의 남은 코인과 라운드별 베팅이 경기 중에도 보여요.';
+      ? '승패만 보여요. 상대 코인은 끝나면 공개해요.'
+      : '낸 코인과 남은 코인을 대결 중에도 볼 수 있어요.';
     const s = singleStats();
-    $('mini-stats').textContent = `싱글 전적 ${s.w}승 ${s.l}패 ${s.d}무 · 최고 연승 ${s.best}`;
+    $('mini-stats').textContent = `AI 대전 전적 · ${s.w}승 ${s.l}패 ${s.d}무 · 최고 ${s.best}연승`;
   }
 
   function sanitizeNumericInput(raw, max) {
@@ -876,36 +934,43 @@ html, body {
     }
 
     const diff = Math.abs(r.p1 - r.p2);
-    let word, sub;
+    let word;
+    const parts = [];
     if (r.res === 'draw') {
       word = '무승부';
-      sub = showNums ? `둘 다 ${r.p1}개 소진` : '승수 변화 없음';
+      if (showNums) parts.push(`둘 다 ${r.p1}코인 사용`);
     } else if (isLocal) {
       const w1 = r.res === 'p1';
       word = w1 ? 'P1 승리' : 'P2 승리';
-      sub = (w1 ? 'P1' : 'P2') + ' +1승' + (showNums ? ` · ${diff}개 차` : '');
+      parts.push((w1 ? 'P1' : 'P2') + ' +1승');
+      if (showNums) parts.push(`${diff}코인 차`);
     } else if (r.res === 'p1') {
       word = '승리';
-      sub = '+1승' + (showNums ? ` · ${diff}개 차` : '');
+      parts.push('+1승');
+      if (showNums) parts.push(`${diff}코인 차`);
     } else {
       word = '패배';
-      sub = '상대 +1승' + (showNums ? ` · ${diff}개 차` : '');
+      parts.push('상대 +1승');
+      if (showNums) parts.push(`${diff}코인 차`);
     }
-    if (state.autoZero) sub += ' · 시간 초과 → 0코인 자동 제출';
+    if (state.autoZero) parts.push('시간 초과로 0코인');
+    const sub = parts.join(' · ');
 
     $('rv-word').textContent = word;
-    $('rv-sub').textContent = sub;
+    const subEl = $('rv-sub');
+    subEl.textContent = sub;
+    subEl.style.display = sub ? '' : 'none';
     $('arena').dataset.outcome = r.res === 'p1' ? 'blue' : (r.res === 'p2' ? 'red' : 'draw');
 
     const btn = $('btn-next');
     const foot = $('rv-foot');
     if (state.mode === 'online') {
-      if (over) { btn.style.display = ''; btn.textContent = '결과 보기'; foot.style.display = 'none'; }
+      if (over) { btn.style.display = ''; btn.textContent = '최종 결과 보기'; foot.style.display = 'none'; }
       else { btn.style.display = 'none'; foot.style.display = 'block'; }
     } else {
       btn.style.display = '';
       foot.style.display = 'none';
-      btn.textContent = state.pendingEnd ? '결과 보기' : '다음 라운드';
+      btn.textContent = state.pendingEnd ? '최종 결과 보기' : '다음 라운드';
     }
   }
 
@@ -918,15 +983,15 @@ html, body {
       m.textContent = state.roomCode || '';
       m.style.letterSpacing = '8px';
       m.style.color = 'var(--blue)';
-      s.textContent = '친구에게 방 코드나 초대 링크를 보내세요. 친구가 들어오면 1라운드 시작.';
+      s.textContent = '친구가 들어오면 바로 시작해요.';
     } else if (state.phase === 'wait-timeout') {
-      t.textContent = '시간 종료';
+      t.textContent = '시간 초과';
       m.textContent = '0';
-      s.textContent = '0코인으로 처리됩니다. 잠시만 기다려 주세요.';
+      s.textContent = '0코인으로 진행해요.';
     } else {
-      t.textContent = '내 선택 완료';
+      t.textContent = '코인 내기 완료';
       m.textContent = state.myPending === null || state.myPending === undefined ? '' : String(state.myPending);
-      s.textContent = state.oppSubmitted ? '상대도 골랐어요 — 곧 공개!' : '상대가 고르면 바로 공개돼요.';
+      s.textContent = state.oppSubmitted ? '상대도 코인을 냈어요.' : '상대를 기다리는 중';
     }
   }
 
@@ -947,14 +1012,14 @@ html, body {
     inviteLink.style.display = showInvite ? '' : 'none';
     if (showInvite) {
       inviteLink.textContent = inviteUrl(state.roomCode);
-      inviteBtn.textContent = Date.now() < inviteCopiedUntil ? '초대 링크 복사됨!' : '초대 링크 복사';
+      inviteBtn.textContent = Date.now() < inviteCopiedUntil ? '링크를 복사했어요.' : '초대 링크 복사';
     }
 
     if (state.phase === 'input') {
       const tag = $('input-tag');
       if (state.mode === 'local') {
         tag.style.display = 'block';
-        tag.textContent = state.turn === 1 ? 'P1 선택' : 'P2 선택';
+        tag.textContent = state.turn === 1 ? 'P1 차례' : 'P2 차례';
         tag.className = 'pane-tag ' + (state.turn === 1 ? 'p1' : 'p2');
       } else {
         tag.style.display = 'none';
@@ -964,7 +1029,7 @@ html, body {
     } else if (state.phase === 'reveal') {
       renderReveal();
     } else if (state.phase === 'shield') {
-      $('shield-note').textContent = state.autoZero ? 'P1 시간 초과 → 0코인 자동 제출' : '';
+      $('shield-note').textContent = state.autoZero ? 'P1 시간 초과 · 0코인' : '';
     } else if (state.phase === 'wait-bid' || state.phase === 'wait-join' || state.phase === 'wait-timeout') {
       renderWait();
     }
@@ -1048,24 +1113,24 @@ html, body {
     $('bet-field').classList.remove('error');
     if (!state) return;
     if (state.timedOut) {
-      hint.textContent = '시간 종료';
+      hint.textContent = '시간 초과';
       btn.disabled = true;
-      btn.textContent = '시간 종료';
+      btn.textContent = '시간 초과';
       return;
     }
     const max = currentMaxCoins();
-    $('bet-sub').textContent = max > 0 ? `탭해서 직접 입력하세요 · 0~${max}` : '남은 코인이 없어요 · 0코인으로 베팅';
+    $('bet-sub').textContent = max > 0 ? `0~${max}코인` : '0코인만 낼 수 있어요.';
     const v = $('bid-input').value;
     if (v === '') {
       hint.textContent = '';
       btn.disabled = true;
-      btn.textContent = '숫자 입력';
+      btn.textContent = '코인 수 입력';
       return;
     }
     const n = parseInt(v, 10);
-    hint.textContent = `베팅 후 ${max - n}코인 남음`;
+    hint.textContent = `내고 나면 ${max - n}코인 남아요.`;
     btn.disabled = false;
-    btn.textContent = `${n}코인 베팅`;
+    btn.textContent = `${n}코인 내기`;
   }
 
   function openLocalInput() {
@@ -1105,7 +1170,7 @@ html, body {
           const hint = $('field-hint');
           hint.classList.add('error');
           $('bet-field').classList.add('error');
-          hint.textContent = '베팅할 숫자를 입력해 주세요';
+          hint.textContent = '낼 코인 수를 입력해 주세요.';
           return;
         }
       } else {
@@ -1261,7 +1326,7 @@ html, body {
         const hint = $('field-hint');
         hint.classList.add('error');
         $('bet-field').classList.add('error');
-        hint.textContent = data.error || '오류가 났어요';
+        hint.textContent = data.error || '문제가 생겼어요. 다시 시도해요.';
         btn.disabled = false;
         return;
       }
@@ -1272,7 +1337,7 @@ html, body {
       const hint = $('field-hint');
       hint.classList.add('error');
       $('bet-field').classList.add('error');
-      hint.textContent = '전송 실패, 다시 눌러 주세요';
+      hint.textContent = '코인을 못 냈어요. 다시 시도해요.';
       btn.disabled = false;
     }
   }
@@ -1378,7 +1443,7 @@ html, body {
     }
 
     if (room.status === 'finished') {
-      if (state.phase === 'reveal') { render(); return; }   // '결과 보기' 탭 대기
+      if (state.phase === 'reveal') { render(); return; }   // '최종 결과 보기' 탭 대기
       if (state.phase !== 'done') { showResultOnline(); return; }
       updateRematchButton();
       return;
@@ -1407,12 +1472,22 @@ html, body {
   function updateRematchButton() {
     if (!state || state.mode !== 'online') return;
     const rb = $('btn-rematch');
+    const note = $('rematch-note');
     if (state.myRematch) {
       rb.disabled = true;
-      rb.textContent = state.oppRematch ? '새 대결 시작!' : '상대 재대결 대기 중…';
+      rb.textContent = state.oppRematch ? '재대결 시작' : '상대 응답 기다리는 중';
+      note.textContent = '';
+      note.style.display = 'none';
     } else {
       rb.disabled = false;
-      rb.textContent = state.oppRematch ? '상대가 재대결을 눌렀어요 — 재대결' : '원터치 재대결';
+      rb.textContent = '재대결';
+      if (state.oppRematch) {
+        note.textContent = '상대가 재대결을 요청했어요.';
+        note.style.display = '';
+      } else {
+        note.textContent = '';
+        note.style.display = 'none';
+      }
     }
   }
 
@@ -1425,7 +1500,7 @@ html, body {
         body: JSON.stringify({ vis_mode: visMode })
       });
       const data = await res.json();
-      if (!data.ok) { $('lobby-err').textContent = data.error || '방 생성 실패'; return; }
+      if (!data.ok) { $('lobby-err').textContent = data.error || '방을 만들지 못했어요. 다시 시도해 주세요.'; return; }
       state = makeOnlineState(data.room);
       appliedSeq = ++reqSeq;
       showScreen('game');
@@ -1439,7 +1514,7 @@ html, body {
   async function joinOnlineRoom() {
     $('lobby-err').textContent = '';
     const code = $('join-code-input').value.trim();
-    if (!code) { $('lobby-err').textContent = '방 코드를 입력해 주세요'; return; }
+    if (!code) { $('lobby-err').textContent = '4자리 방 코드를 입력해 주세요.'; return; }
     try {
       const res = await apiFetch('/api/room/join', {
         method: 'POST',
@@ -1447,7 +1522,7 @@ html, body {
         body: JSON.stringify({ code })
       });
       const data = await res.json();
-      if (!data.ok) { $('lobby-err').textContent = data.error || '입장 실패'; return; }
+      if (!data.ok) { $('lobby-err').textContent = data.error || '방에 들어가지 못했어요.'; return; }
       state = makeOnlineState(data.room);
       appliedSeq = ++reqSeq;
       showScreen('game');
@@ -1458,17 +1533,17 @@ html, body {
     }
   }
 
-  /* ---------- 결과 / 복기 ---------- */
+  /* ---------- 결과 ---------- */
   function seriesLine() {
     if (state.mode === 'single') {
       const s = singleStats();
-      return `싱글 전적 · ${s.w}승 ${s.l}패 ${s.d}무 · 최고 연승 ${s.best}`;
+      return `AI 대전 전적 · ${s.w}승 ${s.l}패 ${s.d}무 · 최고 ${s.best}연승`;
     }
     if (state.mode === 'local') {
-      return `같은 폰 전적 · P1 ${localSeries.p1}승 · P2 ${localSeries.p2}승 · 무 ${localSeries.d}`;
+      return `2인 대전 전적 · P1 ${localSeries.p1}승 / P2 ${localSeries.p2}승 / 무승부 ${localSeries.d}회`;
     }
     const s = state.series || { my_wins: 0, my_losses: 0, draws: 0 };
-    return `이 방 전적 · 나 ${s.my_wins}승 ${s.my_losses}패 ${s.draws}무`;
+    return `이 방 전적 · ${s.my_wins}승 ${s.my_losses}패 ${s.draws}무`;
   }
 
   function findHighlight() {
@@ -1477,13 +1552,16 @@ html, body {
     const n1 = isLocal ? 'P1' : '나';
     const n2 = isLocal ? 'P2' : '상대';
     const who = r => (r.res === 'p1' ? n1 : n2);
+    const topic = name => (name === '나' ? '나는' : (name === 'P1' ? 'P1은' : (name === 'P2' ? 'P2는' : name + '는')));
     if (!rs.length) return '';
+    const winLead = r => (isLocal ? who(r) + ' ' : '');
 
-    let waste = null, oneGap = null, blow = null, bigDraw = null;
+    let waste = null, oneGap = null, blow = null, bigDraw = null, hasOneGap = false;
     for (const r of rs) {
       if (r.p2 === null || r.p2 === undefined) continue;
       const hi = Math.max(r.p1, r.p2), lo = Math.min(r.p1, r.p2);
       const diff = hi - lo;
+      if (diff === 1) hasOneGap = true;
       if (r.res === 'draw') {
         if (!bigDraw || r.p1 > bigDraw.p1) bigDraw = r;
         continue;
@@ -1494,12 +1572,17 @@ html, body {
     }
     if (waste) {
       const loser = waste.r.res === 'p1' ? n2 : n1;
-      return `R${waste.r.n} — ${loser}가 ${waste.lo}개만 내고 ${who(waste.r)}의 ${waste.hi}개를 태웠다`;
+      return `R${waste.r.n} · ${loser}의 ${waste.lo}코인에 ${topic(who(waste.r))} ${waste.hi}코인을 썼어요.`;
     }
-    if (oneGap) return `R${oneGap.n} — ${oneGap.p1} vs ${oneGap.p2}, 딱 1개 차로 ${who(oneGap)} 승`;
-    if (blow && blow.diff >= 12) return `R${blow.r.n} — ${blow.r.p1} vs ${blow.r.p2}, ${blow.diff}개 차 ${who(blow.r)} 압승`;
-    if (bigDraw) return `R${bigDraw.n} — ${bigDraw.p1} vs ${bigDraw.p1}, 똑같이 소진`;
-    return state.winner === 'draw' ? '끝까지 팽팽했던 무승부' : '숫자 하나로 갈린 승부';
+    if (oneGap) return `R${oneGap.n} · ${oneGap.p1}:${oneGap.p2}, 단 1코인 차이로 ${winLead(oneGap)}승리`;
+    if (blow && blow.diff >= 12) return `R${blow.r.n} · ${blow.r.p1}:${blow.r.p2}, ${blow.diff}코인 차이로 ${winLead(blow.r)}승리`;
+    if (bigDraw) {
+      return bigDraw.p1 === 0
+        ? `R${bigDraw.n} · 둘 다 0코인, 무승부`
+        : `R${bigDraw.n} · ${bigDraw.p1}:${bigDraw.p2}, 무승부`;
+    }
+    if (state.winner === 'draw') return '끝내 승부를 가리지 못했어요.';
+    return hasOneGap ? '1코인 차이로 갈린 승부' : '마지막까지 팽팽한 승부였어요.';
   }
 
   function renderResultLog() {
@@ -1507,7 +1590,7 @@ html, body {
     const isLocal = state.mode === 'local';
     const n1 = isLocal ? 'P1' : '나';
     const n2 = isLocal ? 'P2' : '상대';
-    let html = `<div class="log-row head"><span class="lr-n">R</span><span class="lr-me">${n1}</span><span class="lr-gap">격차</span><span class="lr-opp">${n2}</span><span class="lr-res"></span></div>`;
+    let html = `<div class="log-row head"><span class="lr-n">R</span><span class="lr-me">${n1}</span><span class="lr-gap">차이</span><span class="lr-opp">${n2}</span><span class="lr-res-head">결과</span></div>`;
     html += state.rounds.map(r => {
       const o = (r.p2 === null || r.p2 === undefined) ? '?' : r.p2;
       const d = (r.p2 === null || r.p2 === undefined) ? null : r.p1 - r.p2;
@@ -1529,49 +1612,82 @@ html, body {
       const h1 = (r.p1 / maxVal) * plotH, h2 = ((r.p2 || 0) / maxVal) * plotH;
       return `<rect x="${(cx - bw - 2).toFixed(1)}" y="${(10 + plotH - h1).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, h1).toFixed(1)}" rx="3" fill="#3182f6"/>` +
         `<rect x="${(cx + 2).toFixed(1)}" y="${(10 + plotH - h2).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, h2).toFixed(1)}" rx="3" fill="#f04452"/>` +
-        `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#8b95a1" font-size="11" font-weight="600">R${r.n}</text>`;
+        `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#596575" font-size="12" font-weight="600" font-family="'Pretendard Variable', sans-serif">R${r.n}</text>`;
     }).join('');
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">` +
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="라운드별 사용 코인 막대 그래프" xmlns="http://www.w3.org/2000/svg">` +
       `<line x1="${padX}" y1="${10 + plotH}" x2="${W - padX}" y2="${10 + plotH}" stroke="#e5e8eb" stroke-width="1.5"/>${bars}</svg>`;
   }
 
-  function makeShareImage() {
+  const CANVAS_FONT = "'Pretendard Variable', 'Pretendard', sans-serif";
+  let shareImgSeq = 0;
+
+  async function makeShareImage() {
+    if (!state) return;
+    const isLocal = state.mode === 'local';
+    const n1 = isLocal ? 'P1' : '나';
+    const n2 = isLocal ? 'P2' : '상대';
+    const end = state.winner;
+    const rounds = state.rounds.map(r => ({ n: r.n, p1: r.p1, p2: r.p2 || 0 }));
+    const w1 = state.w1, w2 = state.w2, c1 = state.c1, c2 = state.c2;
+    const hl = findHighlight();
+    const endTitle = isLocal
+      ? (end === 'p1' ? 'P1 승리' : end === 'p2' ? 'P2 승리' : '무승부')
+      : (end === 'p1' ? '승리' : end === 'p2' ? '패배' : '무승부');
+    const ruleLine = '100코인·먼저 5승·최대 9R';
+    const coinLine = `남은 코인 ${n1} ${c1} / ${n2} ${c2}`;
+    const seq = ++shareImgSeq;
+
     try {
+      if (document.fonts && typeof document.fonts.load === 'function') {
+        try {
+          const sample = `코인 심리전 ${ruleLine} ${endTitle} ${w1} : ${w2} ${coinLine} R0123456789 승리 패배 무승부 ·,: ${hl}`;
+          await Promise.all([
+            document.fonts.load(`500 24px ${CANVAS_FONT}`, sample),
+            document.fonts.load(`600 24px ${CANVAS_FONT}`, sample),
+            document.fonts.load(`700 26px ${CANVAS_FONT}`, sample),
+            document.fonts.load(`800 76px ${CANVAS_FONT}`, sample)
+          ]);
+          await document.fonts.ready;
+        } catch (e) {}
+      }
+      if (seq !== shareImgSeq) return;
+
       const c = document.createElement('canvas');
       c.width = 720; c.height = 900;
       const ctx = c.getContext('2d');
-      const isLocal = state.mode === 'local';
-      const n1 = isLocal ? 'P1' : '나';
-      const n2 = isLocal ? 'P2' : '상대';
-      const end = state.winner;
       ctx.fillStyle = '#f5f6f8'; ctx.fillRect(0, 0, 720, 900);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(36, 36, 648, 828);
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#6b7684'; ctx.font = '600 24px sans-serif';
-      ctx.fillText('코인 심리전 · 100코인 5승 선취 · 최대 9라운드', 360, 112);
-      const t = isLocal
-        ? (end === 'p1' ? 'P1 승리' : end === 'p2' ? 'P2 승리' : '무승부')
-        : (end === 'p1' ? '승리' : end === 'p2' ? '패배' : '무승부');
-      ctx.fillStyle = end === 'p1' ? '#3182f6' : (end === 'p2' ? '#f04452' : '#191f28');
-      ctx.font = '800 76px sans-serif'; ctx.fillText(t, 360, 224);
-      ctx.fillStyle = '#191f28'; ctx.font = '700 48px sans-serif'; ctx.fillText(`${state.w1} : ${state.w2}`, 360, 294);
-      ctx.fillStyle = '#6b7684'; ctx.font = '500 24px sans-serif';
-      ctx.fillText(`남은 코인 · ${n1} ${state.c1} / ${n2} ${state.c2}`, 360, 344);
-      const maxVal = Math.max(20, ...state.rounds.flatMap(r => [r.p1, r.p2 || 0]));
+      ctx.fillStyle = '#505b69'; ctx.font = `600 24px ${CANVAS_FONT}`;
+      ctx.fillText('코인 심리전', 360, 98, 580);
+      ctx.fillStyle = '#596575'; ctx.font = `500 22px ${CANVAS_FONT}`;
+      ctx.fillText(ruleLine, 360, 136, 580);
+      ctx.fillStyle = end === 'p1' ? '#155fc9' : (end === 'p2' ? '#b92c3b' : '#191f28');
+      ctx.font = `800 76px ${CANVAS_FONT}`; ctx.fillText(endTitle, 360, 238, 580);
+      ctx.fillStyle = '#191f28'; ctx.font = `700 48px ${CANVAS_FONT}`; ctx.fillText(`${w1} : ${w2}`, 360, 308, 580);
+      ctx.fillStyle = '#505b69'; ctx.font = `500 24px ${CANVAS_FONT}`;
+      ctx.fillText(coinLine, 360, 358, 580);
+      const maxVal = Math.max(20, ...rounds.flatMap(r => [r.p1, r.p2 || 0]));
       const left = 80, right = 640, bottom = 680, plotH = 240;
-      const gw = (right - left) / Math.max(state.rounds.length, 1);
+      const gw = (right - left) / Math.max(rounds.length, 1);
       const bw = Math.min(24, Math.max(10, gw * 0.34));
       ctx.strokeStyle = '#e5e8eb'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(left, bottom); ctx.lineTo(right, bottom); ctx.stroke();
-      state.rounds.forEach((r, i) => {
+      rounds.forEach((r, i) => {
         const cx = left + gw * i + gw / 2;
         const h1 = (r.p1 / maxVal) * plotH, h2 = ((r.p2 || 0) / maxVal) * plotH;
         ctx.fillStyle = '#3182f6'; ctx.fillRect(cx - bw - 3, bottom - h1, bw, Math.max(4, h1));
         ctx.fillStyle = '#f04452'; ctx.fillRect(cx + 3, bottom - h2, bw, Math.max(4, h2));
-        ctx.fillStyle = '#8b95a1'; ctx.font = '600 20px sans-serif'; ctx.fillText(`R${r.n}`, cx, bottom + 30);
+        ctx.fillStyle = '#596575'; ctx.font = `600 20px ${CANVAS_FONT}`; ctx.fillText(`R${r.n}`, cx, bottom + 30);
       });
-      ctx.fillStyle = '#191f28'; ctx.font = '700 26px sans-serif';
-      ctx.fillText(findHighlight(), 360, 785, 580);
+      ctx.fillStyle = '#191f28';
+      let fs = 26;
+      ctx.font = `700 ${fs}px ${CANVAS_FONT}`;
+      while (fs > 15 && ctx.measureText(hl).width > 580) {
+        fs -= 1;
+        ctx.font = `700 ${fs}px ${CANVAS_FONT}`;
+      }
+      ctx.fillText(hl, 360, 790, 580);
       $('btn-save-img').href = c.toDataURL('image/png');
     } catch (e) {}
   }
@@ -1584,28 +1700,33 @@ html, body {
     if (isLocal) title.textContent = end === 'p1' ? 'P1 승리' : (end === 'p2' ? 'P2 승리' : '무승부');
     else title.textContent = end === 'p1' ? '승리' : (end === 'p2' ? '패배' : '무승부');
 
-    const reasons = { wins: '5승 선취', rounds: '9라운드 종료', coins: '코인 소진', early: '조기 확정' };
-    $('res-kicker').textContent = reasons[state.endReason] || '경기 종료';
+    const reasons = { wins: '5승 달성', rounds: '9라운드 종료', coins: '코인 모두 사용', early: '승부 확정' };
+    $('res-kicker').textContent = reasons[state.endReason] || '대결 종료';
 
     $('res-w1').textContent = state.w1;
     $('res-w2').textContent = state.w2;
 
     const n1 = isLocal ? 'P1' : '나';
     const n2 = isLocal ? 'P2' : '상대';
-    $('res-meta').textContent = `${state.rounds.length}라운드 · 남은 코인 ${n1} ${state.c1} / ${n2} ${state.c2}`;
+    $('res-meta').textContent = `총 ${state.rounds.length}라운드 · 남은 코인 ${n1} ${state.c1} / ${n2} ${state.c2}`;
     $('res-series').textContent = seriesLine();
     $('res-highlight').textContent = findHighlight();
-    $('chart-lbl').textContent = `라운드별 베팅 · 파랑 ${n1} / 빨강 ${n2}`;
+    $('chart-lbl').textContent = '라운드별 사용 코인';
+    $('lg-me').textContent = n1;
+    $('lg-opp').textContent = n2;
     $('res-chart').innerHTML = buildChartSVG();
     renderResultLog();
     makeShareImage();
 
     const rb = $('btn-rematch');
+    const note = $('rematch-note');
     if (state.mode === 'online') {
       updateRematchButton();
     } else {
       rb.disabled = false;
-      rb.textContent = '원터치 재대결';
+      rb.textContent = '재대결';
+      note.textContent = '';
+      note.style.display = 'none';
     }
   }
 
@@ -1729,7 +1850,7 @@ html, body {
       } catch (e) {}
     }
     inviteCopiedUntil = ok ? Date.now() + 2000 : 0;
-    $('btn-copy-invite').textContent = ok ? '초대 링크 복사됨!' : '위 링크를 길게 눌러 복사해 주세요';
+    $('btn-copy-invite').textContent = ok ? '링크를 복사했어요.' : '링크를 길게 눌러 복사해 주세요.';
   });
 
   refreshVisUI();
