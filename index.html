@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>코인 심리전</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --ink: #191f28;
+  --sub: #6b7684;
+  --muted: #8b95a1;
+  --line: #e5e8eb;
+  --line-soft: #f2f4f6;
+  --blue: #3182f6;
+  --blue-soft: #eaf3ff;
+  --red: #f04452;
+  --red-soft: #FFEEF0;
+  --font: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  overflow-x: hidden;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+.screen { display: none; flex-direction: column; flex: 1; gap: 14px; }
+.screen.active { display: flex; }
+#screen-game { min-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - 24px - env(safe-area-inset-bottom)); }
+#screen-game .arena { flex: 1; }
+
+/* ============ START ============ */
+.start-center { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding-bottom: 12px; }
+
+.brand h1 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; }
+.brand p { margin: 10px 0 0; font-size: 16px; color: var(--sub); line-height: 1.5; letter-spacing: -0.01em; }
+.rule-line { margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: -0.01em; }
+
+.mode-stack { display: flex; flex-direction: column; gap: 10px; }
+.mode-btn {
+  appearance: none; width: 100%; border: 1px solid var(--line); background: var(--card);
+  border-radius: 18px; padding: 18px 20px; text-align: left; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: transform 0.1s ease, background 0.12s ease; font-family: var(--font); color: var(--ink);
+}
+.mode-btn:active { transform: scale(0.985); background: #f9fafb; }
+.mode-btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+.mode-btn.primary:active { background: #2c3540; }
+.mode-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.mode-sub { font-size: 13px; color: var(--sub); margin-top: 3px; }
+.mode-btn.primary .mode-sub { color: rgba(255, 255, 255, 0.72); }
+.mode-arrow { font-size: 20px; opacity: 0.45; }
+
+.vis-toggle { background: var(--card); border-radius: 16px; border: 1px solid var(--line); padding: 14px 16px 12px; }
+.vis-label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.vis-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--bg); padding: 3px; border-radius: 12px; }
+.vis-opt {
+  appearance: none; border: none; background: transparent; color: var(--sub); font-family: var(--font);
+  font-size: 13px; font-weight: 700; padding: 10px 4px; border-radius: 9px; cursor: pointer; min-height: 44px;
+}
+.vis-opt.selected { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+.vis-desc { margin: 8px 2px 0; font-size: 12.5px; color: var(--sub); line-height: 1.45; }
+
+.mini-stats { text-align: center; font-size: 13px; color: var(--muted); font-weight: 600; }
+
+/* ============ NAV / LOBBY ============ */
+.nav { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.nav-btn {
+  appearance: none; border: none; background: transparent; color: var(--sub); font-family: var(--font);
+  font-size: 15px; font-weight: 600; padding: 8px 4px; cursor: pointer; min-height: 44px;
+}
+.nav-round { font-size: 14px; font-weight: 700; color: var(--ink); background: var(--card); border: 1px solid var(--line); padding: 6px 14px; border-radius: 999px; }
+
+.card-sheet { background: var(--card); border-radius: 22px; padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; }
+.sheet-title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+.sheet-desc { margin: 0; font-size: 14px; color: var(--sub); line-height: 1.5; }
+.code-input {
+  width: 100%; height: 58px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg);
+  color: var(--ink); font-family: var(--font); font-size: 28px; font-weight: 800; text-align: center;
+  letter-spacing: 6px; outline: none;
+}
+.code-input:focus { border-color: var(--blue); background: #fff; }
+.err-txt { font-size: 13px; color: var(--red); font-weight: 600; text-align: center; min-height: 18px; }
+
+/* ============ BUTTONS ============ */
+.primary-btn {
+  appearance: none; width: 100%; min-height: 54px; border: none; border-radius: 16px; background: var(--blue);
+  color: #fff; font-family: var(--font); font-size: 17px; font-weight: 700; cursor: pointer;
+  transition: transform 0.08s ease;
+}
+.primary-btn:active { transform: scale(0.985); }
+.primary-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.primary-btn.red { background: var(--red); }
+.primary-btn.dark { background: var(--ink); }
+.primary-btn.soft { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.soft-btn {
+  appearance: none; display: flex; align-items: center; justify-content: center; min-height: 50px;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  font-family: var(--font); font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+
+/* ============ ARENA ============ */
+.arena {
+  background: var(--card);
+  border-radius: 26px;
+  padding: 8px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.arena-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 44px; }
+.ghost-btn {
+  appearance: none; border: none; background: transparent; color: var(--sub); font-family: var(--font);
+  font-size: 14px; font-weight: 600; padding: 8px 6px; margin-left: -6px; min-height: 44px; text-align: left; cursor: pointer;
+}
+.round-ind { font-size: 16px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.round-ind .rmax { color: var(--muted); font-weight: 700; }
+.room-tag { text-align: right; font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.board { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 2px; }
+.side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.side.opp { align-items: flex-end; text-align: right; }
+.side-top { display: flex; align-items: baseline; gap: 6px; }
+.who { font-size: 14px; font-weight: 800; color: var(--blue); }
+.side.opp .who { color: var(--red); }
+.wins { font-size: 12px; font-weight: 700; color: var(--muted); }
+.pips { display: flex; gap: 4px; }
+.side.opp .pips { flex-direction: row-reverse; }
+.pip { width: 22px; height: 7px; border-radius: 2px; background: var(--line); transition: background 0.2s ease; }
+.side.me .pip.on { background: var(--blue); }
+.side.opp .pip.on { background: var(--red); }
+.pip.pop { animation: pipPop 0.36s ease; }
+@keyframes pipPop { 0% { transform: scaleY(1); } 40% { transform: scaleY(2); } 100% { transform: scaleY(1); } }
+
+.coins-line { display: flex; align-items: baseline; gap: 4px; }
+.coins-num { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.coins-unit { font-size: 12px; font-weight: 600; color: var(--muted); }
+.gauge { height: 5px; border-radius: 999px; background: var(--line); overflow: hidden; width: 100%; }
+.gauge-fill { height: 100%; border-radius: 999px; width: 100%; transition: width 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.side.me .gauge-fill { background: var(--blue); }
+.side.opp .gauge-fill { background: var(--red); }
+
+.timer-row { display: flex; align-items: center; gap: 10px; }
+.timer-row.off { visibility: hidden; }
+.timer-track { flex: 1; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.timer-fill { height: 100%; width: 100%; border-radius: 999px; background: var(--ink); transition: width 0.12s linear, background 0.2s; }
+.timer-num { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 46px; text-align: right; }
+.timer-row.danger .timer-fill { background: var(--red); }
+.timer-row.danger .timer-num { color: var(--red); }
+
+.strip { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; }
+.rchip {
+  height: 22px; border-radius: 6px; background: var(--line-soft); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.rchip.win { background: var(--blue); border-color: var(--blue); color: #fff; }
+.rchip.lose { background: var(--red); border-color: var(--red); color: #fff; }
+.rchip.draw { background: var(--muted); border-color: var(--muted); color: #fff; }
+.rchip.now { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+
+.stage {
+  position: relative;
+  border-radius: 20px;
+  background: var(--bg);
+  padding: 16px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 300px;
+  transition: background 0.25s ease;
+}
+.arena[data-outcome="blue"] .stage { background: var(--blue-soft); }
+.arena[data-outcome="red"] .stage { background: var(--red-soft); }
+.arena[data-outcome="draw"] .stage { background: #edeff2; }
+
+.pane { display: none; flex: 1; flex-direction: column; min-height: 0; }
+.pane.on { display: flex; }
+
+/* input */
+.pane-tag { text-align: center; font-size: 13px; font-weight: 800; margin-bottom: 2px; }
+.pane-tag.p1 { color: var(--blue); }
+.pane-tag.p2 { color: var(--red); }
+.bet-wrap { display: flex; justify-content: center; margin-top: auto; padding-top: 6px; }
+#bid-input {
+  width: 100%; max-width: 210px; height: 86px; border: none; border-bottom: 2.5px solid #d5dae0;
+  background: transparent; color: var(--ink); font-family: var(--font); font-size: 62px; font-weight: 800;
+  text-align: center; letter-spacing: -0.02em; outline: none; padding: 0; caret-color: var(--blue);
+  font-variant-numeric: tabular-nums; transition: border-color 0.15s ease;
+}
+#bid-input::placeholder { color: #c3c9d0; font-size: 38px; font-weight: 700; }
+#bid-input:focus { border-bottom-color: var(--ink); }
+.bet-hint { text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); min-height: 18px; margin-top: 8px; }
+.bet-hint.error { color: var(--red); }
+.chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: auto; padding-top: 12px; }
+.chip {
+  appearance: none; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+  color: var(--ink); font-family: var(--font); font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.chip:active { background: var(--line); }
+#btn-submit { margin-top: 12px; }
+
+/* reveal */
+.rv-nums { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: auto; padding-top: 4px; }
+.rv-col { flex: 1; text-align: center; min-width: 0; }
+.rv-who { font-size: 13px; font-weight: 700; color: var(--sub); margin-bottom: 2px; }
+.rv-val { font-size: 52px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.rv-col.me .rv-val { color: var(--blue); }
+.rv-col.opp .rv-val { color: var(--red); }
+.rv-mid { font-size: 14px; font-weight: 800; color: var(--muted); }
+.rv-word { text-align: center; font-size: 42px; font-weight: 800; letter-spacing: -0.03em; margin-top: 12px; line-height: 1.1; }
+.arena[data-outcome="blue"] .rv-word { color: var(--blue); }
+.arena[data-outcome="red"] .rv-word { color: var(--red); }
+.arena[data-outcome="draw"] .rv-word { color: #4e5968; }
+.rv-sub { text-align: center; font-size: 14px; font-weight: 600; color: var(--sub); margin-top: 4px; min-height: 20px; }
+.rv-foot { text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: auto; padding-top: 12px; }
+.anim { animation: rvPop 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+.rv-word.anim { animation: wordIn 0.22s ease 0.22s both; }
+.rv-sub.anim { animation: wordIn 0.22s ease 0.28s both; }
+@keyframes rvPop { from { opacity: 0; transform: translateY(10px) scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes wordIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+#btn-next { margin-top: auto; }
+
+/* wait */
+.wait-title { text-align: center; font-size: 14px; font-weight: 700; color: var(--sub); margin-top: auto; }
+.wait-main { text-align: center; font-size: 56px; font-weight: 800; line-height: 1.15; margin-top: 6px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.wait-sub { text-align: center; font-size: 14px; font-weight: 600; color: var(--sub); margin-top: 10px; margin-bottom: auto; line-height: 1.5; }
+.wait-link { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; word-break: break-all; line-height: 1.4; -webkit-user-select: all; user-select: all; }
+
+/* shield */
+.shield-title { font-size: 26px; font-weight: 800; text-align: center; margin: auto 0 8px; letter-spacing: -0.02em; }
+.shield-sub { font-size: 14px; color: var(--sub); text-align: center; line-height: 1.55; }
+.shield-note { text-align: center; font-size: 13px; font-weight: 700; color: var(--red); margin-top: 10px; min-height: 18px; margin-bottom: auto; }
+#btn-p2-ready { margin-top: auto; }
+
+/* ============ RESULT ============ */
+.res-hero { text-align: center; padding: 14px 0 2px; }
+.res-kicker { display: inline-block; font-size: 13px; font-weight: 700; color: var(--sub); padding: 5px 12px; border-radius: 999px; background: #e9ecef; }
+.res-title { margin: 8px 0 0; font-size: 42px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.res-title.p1 { color: var(--blue); }
+.res-title.p2 { color: var(--red); }
+.res-score { font-size: 26px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.res-meta { font-size: 13px; color: var(--sub); margin-top: 4px; }
+.res-series {
+  display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line); padding: 8px 13px; border-radius: 999px;
+}
+.res-highlight {
+  background: var(--card); border-radius: 16px; padding: 14px 16px; font-size: 14px; font-weight: 700;
+  text-align: center; line-height: 1.45;
+}
+.chart-card { background: var(--card); border-radius: 18px; padding: 16px; }
+.chart-lbl { font-size: 13px; font-weight: 600; color: var(--sub); margin: 0 0 10px; }
+.log-card { background: var(--card); border-radius: 18px; padding: 4px 14px; }
+.log-row {
+  display: grid; grid-template-columns: 32px 1fr 44px 1fr 40px; align-items: center; gap: 6px;
+  padding: 9px 0; border-bottom: 1px solid var(--line-soft); font-size: 16px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.log-row:last-child { border-bottom: none; }
+.log-row.head { font-size: 11px; font-weight: 700; color: var(--muted); padding: 8px 0 6px; }
+.lr-n { font-size: 12px; color: var(--muted); font-weight: 700; }
+.lr-me { text-align: right; }
+.lr-gap { text-align: center; font-size: 12px; color: var(--muted); font-weight: 700; }
+.lr-opp { text-align: left; }
+.lr-res { text-align: center; font-size: 12px; font-weight: 800; border-radius: 6px; padding: 4px 0; }
+.lr-res.win { background: var(--blue-soft); color: var(--blue); }
+.lr-res.lose { background: var(--red-soft); color: var(--red); }
+.lr-res.draw { background: var(--line-soft); color: var(--sub); }
+.res-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- START -->
+  <section id="screen-start" class="screen active">
+    <div class="start-center">
+      <div class="brand">
+        <h1>코인 심리전</h1>
+        <p>100코인으로 붙는 1:1 동시 심리전.<br>더 많이 건 쪽이 1승, 먼저 5승이면 끝.</p>
+        <div class="rule-line">최대 9라운드 · 라운드마다 12초 · 5승 선취</div>
+      </div>
+
+      <div class="mode-stack">
+        <button type="button" class="mode-btn primary" id="btn-single">
+          <div>
+            <div class="mode-title">싱글플레이</div>
+            <div class="mode-sub">성향을 숨긴 AI와 1:1</div>
+          </div>
+          <span class="mode-arrow">›</span>
+        </button>
+
+        <button type="button" class="mode-btn" id="btn-multi">
+          <div>
+            <div class="mode-title">멀티플레이</div>
+            <div class="mode-sub">온라인 1:1 방 코드 · 한 폰 2인 대전</div>
+          </div>
+          <span class="mode-arrow">›</span>
+        </button>
+      </div>
+
+      <div class="vis-toggle">
+        <span class="vis-label">상대 코인·베팅 보기</span>
+        <div class="vis-switch">
+          <button type="button" class="vis-opt selected" data-vis="hidden">비공개 (기본)</button>
+          <button type="button" class="vis-opt" data-vis="open">공개 (쉬운 모드)</button>
+        </div>
+        <p class="vis-desc" id="vis-desc"></p>
+      </div>
+
+      <div class="mini-stats" id="mini-stats"></div>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="screen-lobby" class="screen">
+    <div class="nav">
+      <button type="button" class="nav-btn" id="btn-lobby-back">‹ 뒤로</button>
+      <span class="nav-round">멀티플레이</span>
+      <span style="width:48px;"></span>
+    </div>
+
+    <div class="card-sheet">
+      <h2 class="sheet-title">온라인 1:1 방 만들기</h2>
+      <p class="sheet-desc">4자리 방 코드가 만들어져요. 방 코드나 초대 링크를 카톡으로 보내면 친구가 탭 한 번으로 입장해요.</p>
+      <div class="vis-toggle" style="background:var(--bg);border-color:transparent;padding:12px 12px 10px;">
+        <span class="vis-label">상대 코인·베팅 보기</span>
+        <div class="vis-switch" style="background:#e9ecef;">
+          <button type="button" class="vis-opt selected" data-vis="hidden">비공개 (기본)</button>
+          <button type="button" class="vis-opt" data-vis="open">공개 (쉬운 모드)</button>
+        </div>
+      </div>
+      <button type="button" class="primary-btn" id="btn-create-room">방 만들기</button>
+    </div>
+
+    <div class="card-sheet">
+      <h2 class="sheet-title">코드로 입장하기</h2>
+      <input id="join-code-input" class="code-input" type="text" inputmode="numeric" maxlength="6" placeholder="0000" autocomplete="off">
+      <div id="lobby-err" class="err-txt"></div>
+      <button type="button" class="primary-btn dark" id="btn-join-room">입장하기</button>
+    </div>
+
+    <div class="card-sheet">
+      <h2 class="sheet-title">한 폰으로 둘이 하기</h2>
+      <p class="sheet-desc">같은 자리에서 폰을 번갈아 넘기며 바로 붙어요.</p>
+      <button type="button" class="primary-btn soft" id="btn-local-multi">한 폰 2인 대전 시작</button>
+    </div>
+  </section>
+
+  <!-- GAME (단일 경기장) -->
+  <section id="screen-game" class="screen">
+    <div class="arena" id="arena" data-outcome="">
+      <div class="arena-head">
+        <button type="button" class="ghost-btn" id="btn-home">‹ 나가기</button>
+        <div class="round-ind"><span id="round-now">R1</span><span class="rmax"> / 9</span></div>
+        <div class="room-tag" id="room-tag"></div>
+      </div>
+
+      <div class="board">
+        <div class="side me">
+          <div class="side-top"><span class="who" id="who-me">나</span><span class="wins" id="wins-me">0승</span></div>
+          <div class="pips" id="pips-me"></div>
+          <div class="coins-line"><span class="coins-num" id="coins-me">100</span><span class="coins-unit">코인</span></div>
+          <div class="gauge"><div class="gauge-fill" id="gauge-me"></div></div>
+        </div>
+        <div class="side opp">
+          <div class="side-top"><span class="who" id="who-opp">상대</span><span class="wins" id="wins-opp">0승</span></div>
+          <div class="pips" id="pips-opp"></div>
+          <div class="coins-line"><span class="coins-num" id="coins-opp">?</span><span class="coins-unit">코인</span></div>
+          <div class="gauge"><div class="gauge-fill" id="gauge-opp"></div></div>
+        </div>
+      </div>
+
+      <div class="timer-row" id="timer-row">
+        <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+        <div class="timer-num" id="timer-num">00:12</div>
+      </div>
+
+      <div class="strip" id="strip"></div>
+
+      <div class="stage" id="stage">
+        <!-- 입력 -->
+        <div class="pane" id="pane-input">
+          <div class="pane-tag" id="input-tag" style="display:none;"></div>
+          <div class="bet-wrap">
+            <input id="bid-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="숫자" autocomplete="off" aria-label="베팅할 코인 숫자">
+          </div>
+          <div class="bet-hint" id="field-hint">0 ~ 100 사이 숫자</div>
+          <div class="chips">
+            <button type="button" class="chip" data-q="0">0</button>
+            <button type="button" class="chip" data-q="10">10</button>
+            <button type="button" class="chip" data-q="25">25</button>
+            <button type="button" class="chip" data-q="all">전부</button>
+          </div>
+          <button type="button" class="primary-btn" id="btn-submit" disabled>숫자 입력</button>
+        </div>
+
+        <!-- 동시 공개 -->
+        <div class="pane" id="pane-reveal">
+          <div class="rv-nums">
+            <div class="rv-col me">
+              <div class="rv-who" id="rv-who-me">나</div>
+              <div class="rv-val anim" id="rv-val-me">0</div>
+            </div>
+            <div class="rv-mid">VS</div>
+            <div class="rv-col opp">
+              <div class="rv-who" id="rv-who-opp">상대</div>
+              <div class="rv-val anim" id="rv-val-opp">?</div>
+            </div>
+          </div>
+          <div class="rv-word anim" id="rv-word">승리</div>
+          <div class="rv-sub anim" id="rv-sub"></div>
+          <button type="button" class="primary-btn dark" id="btn-next">다음 라운드</button>
+          <div class="rv-foot" id="rv-foot" style="display:none;">다음 라운드 준비 중…</div>
+        </div>
+
+        <!-- 대기 -->
+        <div class="pane" id="pane-wait">
+          <div class="wait-title" id="wait-title"></div>
+          <div class="wait-main" id="wait-main"></div>
+          <div class="wait-sub" id="wait-sub"></div>
+          <button type="button" class="primary-btn soft" id="btn-copy-invite" style="display:none;margin-top:18px;">초대 링크 복사</button>
+          <div class="wait-link" id="wait-link" style="display:none;"></div>
+        </div>
+
+        <!-- 한 폰 2인: 넘기기 -->
+        <div class="pane" id="pane-shield">
+          <div class="shield-title">P1 선택 완료</div>
+          <div class="shield-sub">폰을 P2에게 넘겨 주세요.<br>P1이 고른 숫자는 아직 비밀이에요.</div>
+          <div class="shield-note" id="shield-note"></div>
+          <button type="button" class="primary-btn red" id="btn-p2-ready">P2 선택 시작</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT / 복기 -->
+  <section id="screen-result" class="screen">
+    <div class="res-hero">
+      <span class="res-kicker" id="res-kicker">5승 선취</span>
+      <h2 class="res-title" id="res-title">승리</h2>
+      <div class="res-score"><span id="res-w1">0</span> : <span id="res-w2">0</span></div>
+      <div class="res-meta" id="res-meta"></div>
+      <div class="res-series" id="res-series"></div>
+    </div>
+
+    <div class="res-highlight" id="res-highlight"></div>
+
+    <div class="chart-card">
+      <div class="chart-lbl" id="chart-lbl">라운드별 베팅</div>
+      <div id="res-chart"></div>
+    </div>
+
+    <div class="log-card" id="res-log"></div>
+
+    <button type="button" class="primary-btn" id="btn-rematch">원터치 재대결</button>
+    <div class="res-actions">
+      <a class="soft-btn" id="btn-save-img" download="coin-duel.png">결과 저장</a>
+      <button type="button" class="soft-btn" id="btn-menu">처음으로</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(() => {
+  const TARGET_WINS = 5;
+  const START_COINS = 100;
+  const MAX_ROUNDS = 9;
+  const ROUND_SEC = 12;
+  const ROUND_MS = ROUND_SEC * 1000;
+  const POLL_MS = 1000;
+
+  /* ===== 배포 설정 =====
+     Cloudflare Worker를 배포하고 받은 주소를 아래 한 줄에 넣으면 온라인 1:1이 연결됩니다. (끝에 / 없이)
+     예) const API_BASE = 'https://coin-duel-api.my-subdomain.workers.dev';
+     비워 두면 이 페이지와 같은 주소의 api/... 로 요청합니다 (로컬 개발용). */
+  const API_BASE = 'https://coin-duel-api.jsh98622.workers.dev';
+
+  const $ = id => document.getElementById(id);
+
+  const LS = {
+    getNum(k, d = 0) {
+      const v = parseInt(localStorage.getItem(k), 10);
+      return Number.isFinite(v) ? v : d;
+    },
+    getStr(k, d = '') {
+      const v = localStorage.getItem(k);
+      return v !== null ? v : d;
+    },
+    set(k, v) {
+      try { localStorage.setItem(k, String(v)); } catch (e) {}
+    }
+  };
+
+  /* ---------- 브라우저 유저 ID (UUID를 X-User 헤더로 보내 나를 구분) ---------- */
+  function makeUuid() {
+    if (window.crypto && typeof crypto.randomUUID === 'function') {
+      try { return crypto.randomUUID(); } catch (e) {}
+    }
+    const b = new Uint8Array(16);
+    (window.crypto || window.msCrypto).getRandomValues(b);
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    const h = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
+  }
+  const USER_ID = (() => {
+    let uid = LS.getStr('cd_uid', '');
+    if (!/^[0-9a-fA-F-]{16,64}$/.test(uid)) { uid = makeUuid(); LS.set('cd_uid', uid); }
+    return uid;
+  })();
+
+  /* ---------- API ---------- */
+  function apiUrl(path) {
+    const base = String(API_BASE || '').replace(/\/+$/, '');
+    return base ? base + path : path.replace(/^\/+/, '');
+  }
+  function apiFetch(path, options) {
+    const opts = Object.assign({}, options || {});
+    opts.headers = Object.assign({ 'X-User': USER_ID }, opts.headers || {});
+    return fetch(apiUrl(path), opts);
+  }
+  function apiErrorText() {
+    return API_BASE ? '서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.' : '서버에 연결할 수 없어요. (API_BASE 설정을 확인해 주세요)';
+  }
+  function inviteUrl(code) {
+    const c = code || (state && state.roomCode) || '';
+    const base = location.origin + location.pathname.replace(/index\.html$/, '');
+    return `${base}?room=${encodeURIComponent(c)}`;
+  }
+
+  let visMode = LS.getStr('cd5_vis', 'hidden');
+  if (visMode !== 'hidden' && visMode !== 'open') visMode = 'hidden';
+  let inviteCopiedUntil = 0;
+
+  let state = null;
+  let pollTimer = null;
+  let reqSeq = 0;
+  let appliedSeq = 0;
+  let localSeries = { p1: 0, p2: 0, d: 0 };
+
+  /* ---------- 공통 ---------- */
+  function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    $('screen-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  function showScreenIfNeeded(name) {
+    if (!$('screen-' + name).classList.contains('active')) showScreen(name);
+  }
+
+  function singleStats() {
+    return {
+      w: LS.getNum('cd5_wins', LS.getNum('cd_wins', 0)),
+      l: LS.getNum('cd5_losses', LS.getNum('cd_losses', 0)),
+      d: LS.getNum('cd5_draws', 0),
+      streak: LS.getNum('cd5_cur_streak', LS.getNum('cd_cur_streak', 0)),
+      best: LS.getNum('cd5_best_streak', LS.getNum('cd_best_streak', 0))
+    };
+  }
+
+  function refreshVisUI() {
+    document.querySelectorAll('.vis-opt').forEach(b => b.classList.toggle('selected', b.dataset.vis === visMode));
+    $('vis-desc').textContent = visMode === 'hidden'
+      ? '경기 중엔 승·패·무만 보이고, 상대 숫자는 경기 종료 후 복기에서 전부 공개돼요.'
+      : '쉬운 모드: 상대의 남은 코인과 라운드별 베팅이 경기 중에도 보여요.';
+    const s = singleStats();
+    $('mini-stats').textContent = `싱글 전적 ${s.w}승 ${s.l}패 ${s.d}무 · 최고 연승 ${s.best}`;
+  }
+
+  function sanitizeNumericInput(raw, max) {
+    let digits = String(raw).replace(/[^0-9]/g, '');
+    digits = digits.replace(/^0+(?=\d)/, '');
+    if (digits === '') return { text: '', num: null };
+    let n = parseInt(digits, 10);
+    if (n > max) { n = max; digits = String(max); }
+    return { text: digits, num: n };
+  }
+
+  /* ---------- 규칙 (서버 app.py judge_end와 같은 로직) ---------- */
+  function judgeEnd(n, c1, c2, w1, w2) {
+    if (w1 >= TARGET_WINS) return { winner: 'p1', reason: 'wins' };
+    if (w2 >= TARGET_WINS) return { winner: 'p2', reason: 'wins' };
+    if (n >= MAX_ROUNDS) return { winner: w1 > w2 ? 'p1' : (w2 > w1 ? 'p2' : 'draw'), reason: 'rounds' };
+    if (c1 === 0 && c2 === 0) return { winner: w1 > w2 ? 'p1' : (w2 > w1 ? 'p2' : 'draw'), reason: 'coins' };
+    const left = MAX_ROUNDS - n;
+    if (w1 > w2 && w1 > w2 + Math.min(left, c2)) return { winner: 'p1', reason: 'early' };
+    if (w2 > w1 && w2 > w1 + Math.min(left, c1)) return { winner: 'p2', reason: 'early' };
+    return null;
+  }
+
+  /* ---------- AI (3종 성향, 비공개 랜덤 배정 유지) ---------- */
+  function decideAiBid() {
+    const aiCoins = state.c2, myCoins = state.c1;
+    const roundsLeft = MAX_ROUNDS - state.rounds.length;
+    const needAi = Math.max(1, TARGET_WINS - state.w2);
+    const needMe = Math.max(1, TARGET_WINS - state.w1);
+    if (aiCoins <= 0) return 0;
+    if (myCoins === 0) return 1;
+
+    if (roundsLeft <= 1) {
+      // 마지막 라운드: 지고 있거나 동률이면 반드시 이겨야 한다
+      if (state.w2 <= state.w1) {
+        const avgMe = state.rounds.length ? state.rounds.reduce((a, b) => a + b.p1, 0) / state.rounds.length : 20;
+        return clamp(Math.round(Math.max(avgMe * 1.2, aiCoins * 0.5)) + randInt(0, 5), 1, aiCoins);
+      }
+      return clamp(randInt(0, Math.max(3, Math.round(aiCoins * 0.15))), 0, aiCoins);
+    }
+
+    if (needAi === 1 && aiCoins <= 3) return aiCoins;
+    if (needMe === 1 && aiCoins >= myCoins + 1) return Math.min(aiCoins, myCoins + 1);
+    if (needAi === 1 && aiCoins > myCoins) return Math.min(aiCoins, myCoins + 1);
+
+    const budgetNeed = Math.max(1, Math.min(needAi, roundsLeft));
+    const base = aiCoins / budgetNeed;
+    const bot = state.hiddenBot;
+    if (bot === 'balanced') {
+      if (state.rounds.length >= 1 && Math.random() < 0.16 && needMe > 1) return randInt(0, Math.min(2, aiCoins));
+      const jitter = randInt(-Math.max(2, Math.round(base * 0.26)), Math.max(3, Math.round(base * 0.3)));
+      return clamp(Math.round(base + jitter), 0, aiCoins);
+    }
+    if (bot === 'bluffer') {
+      const r = Math.random();
+      if (r < 0.30 && needMe > 1) return randInt(0, Math.min(3, aiCoins));
+      if (r < 0.62) return clamp(Math.round(base * (1.35 + Math.random() * 0.55)), 1, aiCoins);
+      return clamp(randInt(1, Math.max(2, Math.round(base))), 0, aiCoins);
+    }
+    const hist = state.rounds;
+    const avgMe = hist.length ? hist.reduce((a, b) => a + b.p1, 0) / hist.length : 18;
+    const lastMe = hist.length ? hist[hist.length - 1].p1 : 15;
+    if (lastMe >= 28 && Math.random() < 0.55) return clamp(Math.round(Math.min(base, avgMe * 0.9) + randInt(1, 4)), 1, aiCoins);
+    if (lastMe <= 3 && Math.random() < 0.65) return clamp(randInt(4, 9), 1, aiCoins);
+    if (Math.random() < 0.22 && needMe > 1) return 0;
+    const pred = Math.round(0.6 * avgMe + 0.4 * Math.min(myCoins / Math.max(needMe, 1), myCoins));
+    return clamp(Math.min(pred + randInt(1, 5), Math.round(aiCoins * 0.62)), 0, aiCoins);
+  }
+
+  /* ---------- 렌더 ---------- */
+  function isOpenInfo() {
+    return state.vis === 'open' || state.finished;
+  }
+
+  function displayCoins(side) {
+    // side 1 = 왼쪽(나 / P1), side 2 = 오른쪽(상대 / P2).  null이면 숨김
+    if (!state) return null;
+    if (state.mode === 'local') {
+      if (state.vis === 'open' || state.finished) return side === 1 ? state.c1 : state.c2;
+      const active = state.phase === 'shield' ? 1 : state.turn;
+      return side === active ? (side === 1 ? state.c1 : state.c2) : null;
+    }
+    if (side === 1) return state.c1;
+    if (state.vis === 'open' || state.finished) return state.c2;
+    return null;
+  }
+
+  function drawPips(el, count, prev) {
+    if (el.children.length !== TARGET_WINS) {
+      el.innerHTML = '';
+      for (let i = 0; i < TARGET_WINS; i++) {
+        const d = document.createElement('span');
+        d.className = 'pip';
+        el.appendChild(d);
+      }
+    }
+    for (let i = 0; i < TARGET_WINS; i++) {
+      const d = el.children[i];
+      const on = i < count;
+      if (on && !d.classList.contains('on') && i >= prev) {
+        d.classList.add('pop');
+        setTimeout(() => d.classList.remove('pop'), 420);
+      }
+      d.classList.toggle('on', on);
+    }
+  }
+
+  function renderBoard() {
+    const isLocal = state.mode === 'local';
+    $('who-me').textContent = isLocal ? 'P1' : '나';
+    $('who-opp').textContent = isLocal ? 'P2' : '상대';
+    $('wins-me').textContent = state.w1 + '승';
+    $('wins-opp').textContent = state.w2 + '승';
+    drawPips($('pips-me'), state.w1, state.prevW1 || 0);
+    drawPips($('pips-opp'), state.w2, state.prevW2 || 0);
+    state.prevW1 = state.w1;
+    state.prevW2 = state.w2;
+
+    const c1 = displayCoins(1), c2 = displayCoins(2);
+    $('coins-me').textContent = c1 === null ? '?' : c1;
+    $('coins-opp').textContent = c2 === null ? '?' : c2;
+    $('gauge-me').style.width = (c1 === null ? 0 : (c1 / START_COINS) * 100) + '%';
+    $('gauge-opp').style.width = (c2 === null ? 0 : (c2 / START_COINS) * 100) + '%';
+
+    let rn;
+    if (state.phase === 'reveal' || state.phase === 'done') rn = Math.max(1, state.rounds.length);
+    else rn = Math.min(state.rounds.length + 1, MAX_ROUNDS);
+    $('round-now').textContent = 'R' + rn;
+    $('room-tag').textContent = state.mode !== 'online'
+      ? (state.vis === 'hidden' ? '비공개' : '공개')
+      : (state.phase === 'wait-join' ? '' : '방 ' + state.roomCode);
+  }
+
+  function renderStrip() {
+    const el = $('strip');
+    if (el.children.length !== MAX_ROUNDS) {
+      el.innerHTML = '';
+      for (let i = 1; i <= MAX_ROUNDS; i++) {
+        const d = document.createElement('span');
+        d.className = 'rchip';
+        d.textContent = String(i);
+        el.appendChild(d);
+      }
+    }
+    const cur = state.rounds.length + 1;
+    for (let i = 1; i <= MAX_ROUNDS; i++) {
+      const c = el.children[i - 1];
+      const r = state.rounds[i - 1];
+      let cls = 'rchip';
+      if (r) cls += r.res === 'p1' ? ' win' : (r.res === 'p2' ? ' lose' : ' draw');
+      else if (i === cur && !state.finished) cls += ' now';
+      c.className = cls;
+    }
+  }
+
+  function renderReveal() {
+    const r = state.rounds[state.rounds.length - 1];
+    if (!r) return;
+    const isLocal = state.mode === 'local';
+    const over = state.finished || !!state.pendingEnd || !!state.roomFinished;
+    const showNums = state.vis === 'open' || over;
+
+    $('rv-who-me').textContent = isLocal ? 'P1' : '나';
+    $('rv-who-opp').textContent = isLocal ? 'P2' : '상대';
+
+    if (showNums) {
+      $('rv-val-me').textContent = r.p1;
+      $('rv-val-opp').textContent = r.p2 === null || r.p2 === undefined ? '?' : r.p2;
+    } else if (isLocal) {
+      $('rv-val-me').textContent = '?';
+      $('rv-val-opp').textContent = '?';
+    } else {
+      $('rv-val-me').textContent = r.p1;
+      $('rv-val-opp').textContent = '?';
+    }
+
+    const diff = Math.abs(r.p1 - r.p2);
+    let word, sub;
+    if (r.res === 'draw') {
+      word = '무승부';
+      sub = showNums ? `둘 다 ${r.p1}개 소진` : '승수 변화 없음';
+    } else if (isLocal) {
+      const w1 = r.res === 'p1';
+      word = w1 ? 'P1 승리' : 'P2 승리';
+      sub = (w1 ? 'P1' : 'P2') + ' +1승' + (showNums ? ` · ${diff}개 차` : '');
+    } else if (r.res === 'p1') {
+      word = '승리';
+      sub = '+1승' + (showNums ? ` · ${diff}개 차` : '');
+    } else {
+      word = '패배';
+      sub = '상대 +1승' + (showNums ? ` · ${diff}개 차` : '');
+    }
+    if (state.autoZero) sub += ' · 시간 초과 → 0코인 자동 제출';
+
+    $('rv-word').textContent = word;
+    $('rv-sub').textContent = sub;
+    $('arena').dataset.outcome = r.res === 'p1' ? 'blue' : (r.res === 'p2' ? 'red' : 'draw');
+
+    const btn = $('btn-next');
+    const foot = $('rv-foot');
+    if (state.mode === 'online') {
+      if (over) { btn.style.display = ''; btn.textContent = '결과 보기'; foot.style.display = 'none'; }
+      else { btn.style.display = 'none'; foot.style.display = 'block'; }
+    } else {
+      btn.style.display = '';
+      foot.style.display = 'none';
+      btn.textContent = state.pendingEnd ? '결과 보기' : '다음 라운드';
+    }
+  }
+
+  function renderWait() {
+    const t = $('wait-title'), m = $('wait-main'), s = $('wait-sub');
+    m.style.letterSpacing = '0';
+    m.style.color = 'var(--ink)';
+    if (state.phase === 'wait-join') {
+      t.textContent = '방 코드';
+      m.textContent = state.roomCode || '';
+      m.style.letterSpacing = '8px';
+      m.style.color = 'var(--blue)';
+      s.textContent = '친구에게 방 코드나 초대 링크를 보내세요. 친구가 들어오면 1라운드 시작.';
+    } else if (state.phase === 'wait-timeout') {
+      t.textContent = '시간 종료';
+      m.textContent = '0';
+      s.textContent = '0코인으로 처리됩니다. 잠시만 기다려 주세요.';
+    } else {
+      t.textContent = '내 선택 완료';
+      m.textContent = state.myPending === null || state.myPending === undefined ? '' : String(state.myPending);
+      s.textContent = state.oppSubmitted ? '상대도 골랐어요 — 곧 공개!' : '상대가 고르면 바로 공개돼요.';
+    }
+  }
+
+  function renderStage() {
+    const map = {
+      input: 'pane-input', reveal: 'pane-reveal', shield: 'pane-shield',
+      'wait-bid': 'pane-wait', 'wait-join': 'pane-wait', 'wait-timeout': 'pane-wait'
+    };
+    const show = map[state.phase] || 'pane-input';
+    if (state.phase !== 'reveal') $('arena').dataset.outcome = '';
+    ['pane-input', 'pane-reveal', 'pane-wait', 'pane-shield'].forEach(id => $(id).classList.toggle('on', id === show));
+
+    const inviteBtn = $('btn-copy-invite');
+    const inviteLink = $('wait-link');
+    const showInvite = state.phase === 'wait-join' && state.mode === 'online' && !!state.roomCode;
+    inviteBtn.style.display = showInvite ? '' : 'none';
+    inviteLink.style.display = showInvite ? '' : 'none';
+    if (showInvite) {
+      inviteLink.textContent = inviteUrl(state.roomCode);
+      inviteBtn.textContent = Date.now() < inviteCopiedUntil ? '초대 링크 복사됨!' : '초대 링크 복사';
+    }
+
+    if (state.phase === 'input') {
+      const tag = $('input-tag');
+      if (state.mode === 'local') {
+        tag.style.display = 'block';
+        tag.textContent = state.turn === 1 ? 'P1 선택' : 'P2 선택';
+        tag.className = 'pane-tag ' + (state.turn === 1 ? 'p1' : 'p2');
+      } else {
+        tag.style.display = 'none';
+      }
+      $('btn-submit').classList.toggle('red', state.mode === 'local' && state.turn === 2);
+      updateHint();
+    } else if (state.phase === 'reveal') {
+      renderReveal();
+    } else if (state.phase === 'shield') {
+      $('shield-note').textContent = state.autoZero ? 'P1 시간 초과 → 0코인 자동 제출' : '';
+    } else if (state.phase === 'wait-bid' || state.phase === 'wait-join' || state.phase === 'wait-timeout') {
+      renderWait();
+    }
+  }
+
+  function render() {
+    if (!state) return;
+    renderBoard();
+    renderStrip();
+    renderStage();
+  }
+
+  function animateReveal() {
+    const root = $('pane-reveal');
+    root.querySelectorAll('.anim').forEach(el => {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    });
+  }
+
+  /* ---------- 타이머 ---------- */
+  function remainingMs() {
+    if (!state) return null;
+    if (state.mode === 'online') {
+      if (state.deadlineServer === null || state.deadlineServer === undefined) return null;
+      return state.deadlineServer * 1000 - (Date.now() + (state.clockSkewMs || 0));
+    }
+    if (state.deadlineMs === null || state.deadlineMs === undefined) return null;
+    return state.deadlineMs - Date.now();
+  }
+
+  function renderTimer() {
+    const row = $('timer-row');
+    const rem = remainingMs();
+    const active = state.phase === 'input';
+    if (rem === null || !active) { row.classList.add('off'); return; }
+    row.classList.remove('off');
+    const c = Math.max(0, Math.min(ROUND_MS, rem));
+    $('timer-fill').style.width = (c / ROUND_MS * 100) + '%';
+    const secs = Math.ceil(c / 1000);
+    $('timer-num').textContent = '00:' + String(secs).padStart(2, '0');
+    row.classList.toggle('danger', c <= 3000);
+  }
+
+  function onTimeUp() {
+    if (!state) return;
+    if (state.phase !== 'input') return;
+    if (state.mode === 'online') {
+      state.timedOut = true;
+      state.phase = 'wait-timeout';
+      render();
+      pollOnce();
+      return;
+    }
+    submitBid(0, true);
+  }
+
+  setInterval(() => {
+    if (!state) return;
+    if (!$('screen-game').classList.contains('active')) return;
+    renderTimer();
+    const rem = remainingMs();
+    if (rem !== null && rem <= 0 && !state.expiredFlag) {
+      state.expiredFlag = true;
+      onTimeUp();
+    }
+  }, 100);
+
+  /* ---------- 입력 ---------- */
+  function currentMaxCoins() {
+    if (!state) return START_COINS;
+    if (state.mode === 'local') return state.turn === 1 ? state.c1 : state.c2;
+    return state.c1;
+  }
+
+  function updateHint() {
+    const hint = $('field-hint');
+    const btn = $('btn-submit');
+    hint.classList.remove('error');
+    if (!state) return;
+    if (state.timedOut) {
+      hint.textContent = '시간 종료';
+      btn.disabled = true;
+      btn.textContent = '시간 종료';
+      return;
+    }
+    const max = currentMaxCoins();
+    const v = $('bid-input').value;
+    if (v === '') {
+      hint.textContent = `0 ~ ${max} 사이 숫자`;
+      btn.disabled = true;
+      btn.textContent = '숫자 입력';
+      return;
+    }
+    const n = parseInt(v, 10);
+    hint.textContent = `베팅 후 ${max - n}코인 남음`;
+    btn.disabled = false;
+    btn.textContent = `${n}코인 베팅`;
+  }
+
+  function openLocalInput() {
+    state.phase = 'input';
+    state.expiredFlag = false;
+    state.timedOut = false;
+    state.autoZero = false;
+    state.deadlineMs = Date.now() + ROUND_MS;
+    $('bid-input').value = '';
+    $('arena').dataset.outcome = '';
+    render();
+  }
+
+  function openOnlineInput() {
+    showScreenIfNeeded('game');
+    state.phase = 'input';
+    state.expiredFlag = false;
+    state.timedOut = false;
+    state.autoZero = false;
+    $('bid-input').value = '';
+    $('arena').dataset.outcome = '';
+    render();
+  }
+
+  function submitBid(rawBid, auto) {
+    if (!state || state.phase !== 'input') return;
+    const max = currentMaxCoins();
+    let bid;
+    if (auto) {
+      bid = 0;
+    } else {
+      const cleaned = sanitizeNumericInput($('bid-input').value, max);
+      if (cleaned.num === null) {
+        if (max === 0) {
+          bid = 0;
+        } else {
+          const hint = $('field-hint');
+          hint.classList.add('error');
+          hint.textContent = '베팅할 숫자를 입력해 주세요';
+          return;
+        }
+      } else {
+        bid = cleaned.num;
+      }
+    }
+    $('bid-input').blur();
+
+    if (state.mode === 'single') {
+      const ai = decideAiBid();
+      state.autoZero = !!auto;
+      resolveLocalRound(bid, ai);
+      return;
+    }
+
+    if (state.mode === 'local') {
+      state.autoZero = !!auto;
+      if (state.turn === 1) {
+        state.pendingP1 = bid;
+        state.phase = 'shield';
+        state.deadlineMs = null;
+        state.expiredFlag = false;
+        render();
+      } else {
+        const p1 = state.pendingP1 === null || state.pendingP1 === undefined ? 0 : state.pendingP1;
+        state.pendingP1 = null;
+        resolveLocalRound(p1, bid);
+      }
+      return;
+    }
+
+    sendOnlineBid(bid);
+  }
+
+  function resolveLocalRound(p1, p2) {
+    state.c1 -= p1;
+    state.c2 -= p2;
+    let res = 'draw';
+    if (p1 > p2) { res = 'p1'; state.w1 += 1; }
+    else if (p2 > p1) { res = 'p2'; state.w2 += 1; }
+    const r = { n: state.rounds.length + 1, p1, p2, res };
+    state.rounds.push(r);
+    state.pendingEnd = judgeEnd(state.rounds.length, state.c1, state.c2, state.w1, state.w2);
+    state.deadlineMs = null;
+    state.expiredFlag = false;
+    state.phase = 'reveal';
+    render();
+    animateReveal();
+  }
+
+  /* ---------- 싱글 / 한 폰 2인 ---------- */
+  function newLocalState(mode) {
+    return {
+      mode,
+      vis: visMode,
+      c1: START_COINS, c2: START_COINS,
+      w1: 0, w2: 0,
+      rounds: [],
+      hiddenBot: ['balanced', 'bluffer', 'counter'][randInt(0, 2)],
+      phase: 'input', turn: 1, pendingP1: null, pendingEnd: null,
+      autoZero: false, deadlineMs: null, expiredFlag: false, timedOut: false,
+      finished: false, winner: null, endReason: null,
+      prevW1: 0, prevW2: 0, series: null
+    };
+  }
+
+  function startSingle() {
+    stopPolling();
+    state = newLocalState('single');
+    $('arena').dataset.outcome = '';
+    showScreen('game');
+    openLocalInput();
+  }
+
+  function startLocal() {
+    stopPolling();
+    state = newLocalState('local');
+    $('arena').dataset.outcome = '';
+    showScreen('game');
+    openLocalInput();
+  }
+
+  function recordSingle(winner) {
+    const s = singleStats();
+    if (winner === 'p1') {
+      s.w += 1; s.streak += 1;
+      if (s.streak > s.best) s.best = s.streak;
+    } else if (winner === 'p2') {
+      s.l += 1; s.streak = 0;
+    } else {
+      s.d += 1; s.streak = 0;
+    }
+    LS.set('cd5_wins', s.w);
+    LS.set('cd5_losses', s.l);
+    LS.set('cd5_draws', s.d);
+    LS.set('cd5_cur_streak', s.streak);
+    LS.set('cd5_best_streak', s.best);
+  }
+
+  function recordLocalSeries(winner) {
+    if (winner === 'p1') localSeries.p1 += 1;
+    else if (winner === 'p2') localSeries.p2 += 1;
+    else localSeries.d += 1;
+  }
+
+  function finishLocalGame(end) {
+    state.winner = end.winner;
+    state.endReason = end.reason;
+    state.finished = true;
+    state.phase = 'done';
+    state.deadlineMs = null;
+    if (state.mode === 'single') recordSingle(end.winner);
+    if (state.mode === 'local') recordLocalSeries(end.winner);
+    renderResult();
+    showScreen('result');
+  }
+
+  /* ---------- 온라인 멀티 ---------- */
+  function stopPolling() {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+
+  function startPollingOnline() {
+    stopPolling();
+    pollTimer = setInterval(pollOnce, POLL_MS);
+  }
+
+  async function pollOnce() {
+    if (!state || state.mode !== 'online' || !state.roomCode) return;
+    const mySeq = ++reqSeq;
+    try {
+      const res = await apiFetch(`/api/room/${state.roomCode}`);
+      const data = await res.json();
+      if (!data.ok || !data.room) return;
+      if (mySeq < appliedSeq) return;
+      appliedSeq = mySeq;
+      applyOnlineRoom(data.room);
+    } catch (e) {}
+  }
+
+  async function sendOnlineBid(bid) {
+    const btn = $('btn-submit');
+    btn.disabled = true;
+    const mySeq = ++reqSeq;
+    try {
+      const res = await apiFetch(`/api/room/${state.roomCode}/bid`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bid })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        const hint = $('field-hint');
+        hint.classList.add('error');
+        hint.textContent = data.error || '오류가 났어요';
+        btn.disabled = false;
+        return;
+      }
+      if (mySeq < appliedSeq) return;
+      appliedSeq = mySeq;
+      applyOnlineRoom(data.room);
+    } catch (e) {
+      const hint = $('field-hint');
+      hint.classList.add('error');
+      hint.textContent = '전송 실패, 다시 눌러 주세요';
+      btn.disabled = false;
+    }
+  }
+
+  function makeOnlineState(room) {
+    return {
+      mode: 'online',
+      roomCode: room.code,
+      gameNo: null,
+      shownRound: 0,
+      vis: room.vis_mode,
+      c1: room.my_coins, c2: null,
+      w1: room.my_wins, w2: room.opp_wins,
+      rounds: [],
+      phase: 'boot',
+      finished: false,
+      roomStatus: room.status,
+      roomFinished: false,
+      mySubmitted: false, myPending: null, oppSubmitted: false,
+      deadlineServer: null, clockSkewMs: 0,
+      series: room.series || null,
+      revealSeq: 0, expiredFlag: false, timedOut: false, autoZero: false,
+      myRematch: false, oppRematch: false,
+      winner: null, endReason: null, pendingEnd: null,
+      prevW1: 0, prevW2: 0, revealTimer: null
+    };
+  }
+
+  function applyOnlineRoom(room) {
+    if (state.gameNo !== room.game_no) {
+      // 새 게임 시작 (첫 입장 또는 양쪽 재대결 완료)
+      state.gameNo = room.game_no;
+      state.shownRound = 0;
+      state.rounds = [];
+      state.phase = 'boot';
+      state.finished = false;
+      state.roomFinished = false;
+      state.winner = null;
+      state.endReason = null;
+      state.pendingEnd = null;
+      state.revealSeq += 1;
+      state.prevW1 = 0;
+      state.prevW2 = 0;
+    }
+
+    state.vis = room.vis_mode;
+    state.roomStatus = room.status;
+    state.roomFinished = room.status === 'finished';
+    state.c1 = room.my_coins;
+    state.c2 = (room.opp_coins === undefined || room.opp_coins === null) ? null : room.opp_coins;
+    state.w1 = room.my_wins;
+    state.w2 = room.opp_wins;
+    state.mySubmitted = !!room.my_submitted;
+    state.myPending = room.my_pending_bid;
+    state.oppSubmitted = !!room.opp_submitted;
+    state.deadlineServer = room.deadline;
+    state.clockSkewMs = room.server_now * 1000 - Date.now();
+    state.series = room.series || state.series;
+    state.myRematch = !!room.my_rematch;
+    state.oppRematch = !!room.opp_rematch;
+    state.endReason = room.end_reason || null;
+
+    state.rounds = (room.rounds || []).map(r => ({
+      n: r.n,
+      res: r.res === 'me' ? 'p1' : (r.res === 'opp' ? 'p2' : 'draw'),
+      p1: r.me,
+      p2: r.opp === undefined ? null : r.opp
+    }));
+
+    if (room.status === 'finished') {
+      state.finished = true;
+      state.winner = room.winner === 'me' ? 'p1' : (room.winner === 'opp' ? 'p2' : 'draw');
+    }
+
+    if (room.status === 'waiting') {
+      state.phase = 'wait-join';
+      showScreenIfNeeded('game');
+      render();
+      return;
+    }
+
+    if (state.rounds.length > state.shownRound) {
+      // 새로 확정된 라운드 → 동시 공개 연출
+      state.shownRound = state.rounds.length;
+      state.phase = 'reveal';
+      state.expiredFlag = false;
+      state.timedOut = false;
+      state.revealSeq += 1;
+      const seq = state.revealSeq;
+      showScreenIfNeeded('game');
+      render();
+      animateReveal();
+      if (room.status === 'playing') {
+        if (state.revealTimer) clearTimeout(state.revealTimer);
+        state.revealTimer = setTimeout(() => {
+          if (!state || state.mode !== 'online') return;
+          if (state.revealSeq !== seq) return;
+          if (state.phase !== 'reveal') return;
+          if (state.roomStatus === 'playing') openOnlineInput();
+        }, 1200);
+      }
+      return;
+    }
+
+    if (room.status === 'finished') {
+      if (state.phase === 'reveal') { render(); return; }   // '결과 보기' 탭 대기
+      if (state.phase !== 'done') { showResultOnline(); return; }
+      updateRematchButton();
+      return;
+    }
+
+    if (state.phase === 'reveal') return;
+
+    if (state.mySubmitted) {
+      state.phase = 'wait-bid';
+      showScreenIfNeeded('game');
+      render();
+    } else if (state.phase !== 'input') {
+      openOnlineInput();
+    } else {
+      render();
+    }
+  }
+
+  function showResultOnline() {
+    state.phase = 'done';
+    state.finished = true;
+    renderResult();
+    showScreen('result');
+  }
+
+  function updateRematchButton() {
+    if (!state || state.mode !== 'online') return;
+    const rb = $('btn-rematch');
+    if (state.myRematch) {
+      rb.disabled = true;
+      rb.textContent = state.oppRematch ? '새 대결 시작!' : '상대 재대결 대기 중…';
+    } else {
+      rb.disabled = false;
+      rb.textContent = state.oppRematch ? '상대가 재대결을 눌렀어요 — 재대결' : '원터치 재대결';
+    }
+  }
+
+  async function createOnlineRoom() {
+    $('lobby-err').textContent = '';
+    try {
+      const res = await apiFetch('/api/room/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vis_mode: visMode })
+      });
+      const data = await res.json();
+      if (!data.ok) { $('lobby-err').textContent = data.error || '방 생성 실패'; return; }
+      state = makeOnlineState(data.room);
+      appliedSeq = ++reqSeq;
+      showScreen('game');
+      applyOnlineRoom(data.room);
+      startPollingOnline();
+    } catch (e) {
+      $('lobby-err').textContent = apiErrorText();
+    }
+  }
+
+  async function joinOnlineRoom() {
+    $('lobby-err').textContent = '';
+    const code = $('join-code-input').value.trim();
+    if (!code) { $('lobby-err').textContent = '방 코드를 입력해 주세요'; return; }
+    try {
+      const res = await apiFetch('/api/room/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code })
+      });
+      const data = await res.json();
+      if (!data.ok) { $('lobby-err').textContent = data.error || '입장 실패'; return; }
+      state = makeOnlineState(data.room);
+      appliedSeq = ++reqSeq;
+      showScreen('game');
+      applyOnlineRoom(data.room);
+      startPollingOnline();
+    } catch (e) {
+      $('lobby-err').textContent = apiErrorText();
+    }
+  }
+
+  /* ---------- 결과 / 복기 ---------- */
+  function seriesLine() {
+    if (state.mode === 'single') {
+      const s = singleStats();
+      return `싱글 전적 · ${s.w}승 ${s.l}패 ${s.d}무 · 최고 연승 ${s.best}`;
+    }
+    if (state.mode === 'local') {
+      return `같은 폰 전적 · P1 ${localSeries.p1}승 · P2 ${localSeries.p2}승 · 무 ${localSeries.d}`;
+    }
+    const s = state.series || { my_wins: 0, my_losses: 0, draws: 0 };
+    return `이 방 전적 · 나 ${s.my_wins}승 ${s.my_losses}패 ${s.draws}무`;
+  }
+
+  function findHighlight() {
+    const rs = state.rounds;
+    const isLocal = state.mode === 'local';
+    const n1 = isLocal ? 'P1' : '나';
+    const n2 = isLocal ? 'P2' : '상대';
+    const who = r => (r.res === 'p1' ? n1 : n2);
+    if (!rs.length) return '';
+
+    let waste = null, oneGap = null, blow = null, bigDraw = null;
+    for (const r of rs) {
+      if (r.p2 === null || r.p2 === undefined) continue;
+      const hi = Math.max(r.p1, r.p2), lo = Math.min(r.p1, r.p2);
+      const diff = hi - lo;
+      if (r.res === 'draw') {
+        if (!bigDraw || r.p1 > bigDraw.p1) bigDraw = r;
+        continue;
+      }
+      if (lo <= 3 && hi >= 12 && (!waste || hi > waste.hi)) waste = { r, hi, lo };
+      if (diff === 1 && hi >= 5 && (!oneGap || hi > Math.max(oneGap.p1, oneGap.p2))) oneGap = r;
+      if (!blow || diff > blow.diff) blow = { r, diff };
+    }
+    if (waste) {
+      const loser = waste.r.res === 'p1' ? n2 : n1;
+      return `R${waste.r.n} — ${loser}가 ${waste.lo}개만 내고 ${who(waste.r)}의 ${waste.hi}개를 태웠다`;
+    }
+    if (oneGap) return `R${oneGap.n} — ${oneGap.p1} vs ${oneGap.p2}, 딱 1개 차로 ${who(oneGap)} 승`;
+    if (blow && blow.diff >= 12) return `R${blow.r.n} — ${blow.r.p1} vs ${blow.r.p2}, ${blow.diff}개 차 ${who(blow.r)} 압승`;
+    if (bigDraw) return `R${bigDraw.n} — ${bigDraw.p1} vs ${bigDraw.p1}, 똑같이 소진`;
+    return state.winner === 'draw' ? '끝까지 팽팽했던 무승부' : '숫자 하나로 갈린 승부';
+  }
+
+  function renderResultLog() {
+    const el = $('res-log');
+    const isLocal = state.mode === 'local';
+    const n1 = isLocal ? 'P1' : '나';
+    const n2 = isLocal ? 'P2' : '상대';
+    let html = `<div class="log-row head"><span class="lr-n">R</span><span class="lr-me">${n1}</span><span class="lr-gap">격차</span><span class="lr-opp">${n2}</span><span class="lr-res"></span></div>`;
+    html += state.rounds.map(r => {
+      const o = (r.p2 === null || r.p2 === undefined) ? '?' : r.p2;
+      const d = (r.p2 === null || r.p2 === undefined) ? null : r.p1 - r.p2;
+      const gap = d === null ? '' : (d === 0 ? '0' : (d > 0 ? '+' + d : '−' + Math.abs(d)));
+      const cls = r.res === 'p1' ? 'win' : (r.res === 'p2' ? 'lose' : 'draw');
+      const rl = r.res === 'p1' ? '승' : (r.res === 'p2' ? '패' : '무');
+      return `<div class="log-row"><span class="lr-n">R${r.n}</span><span class="lr-me">${r.p1}</span><span class="lr-gap">${gap}</span><span class="lr-opp">${o}</span><span class="lr-res ${cls}">${rl}</span></div>`;
+    }).join('');
+    el.innerHTML = html;
+  }
+
+  function buildChartSVG() {
+    const maxVal = Math.max(20, ...state.rounds.flatMap(r => [r.p1, r.p2 || 0]));
+    const W = 440, H = 150, padX = 16, padB = 24, plotH = H - padB - 10;
+    const gw = (W - padX * 2) / Math.max(state.rounds.length, 1);
+    const bw = Math.min(18, Math.max(7, gw * 0.34));
+    const bars = state.rounds.map((r, i) => {
+      const cx = padX + gw * i + gw / 2;
+      const h1 = (r.p1 / maxVal) * plotH, h2 = ((r.p2 || 0) / maxVal) * plotH;
+      return `<rect x="${(cx - bw - 2).toFixed(1)}" y="${(10 + plotH - h1).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, h1).toFixed(1)}" rx="3" fill="#3182f6"/>` +
+        `<rect x="${(cx + 2).toFixed(1)}" y="${(10 + plotH - h2).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, h2).toFixed(1)}" rx="3" fill="#f04452"/>` +
+        `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#8b95a1" font-size="11" font-weight="600">R${r.n}</text>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">` +
+      `<line x1="${padX}" y1="${10 + plotH}" x2="${W - padX}" y2="${10 + plotH}" stroke="#e5e8eb" stroke-width="1.5"/>${bars}</svg>`;
+  }
+
+  function makeShareImage() {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 720; c.height = 900;
+      const ctx = c.getContext('2d');
+      const isLocal = state.mode === 'local';
+      const n1 = isLocal ? 'P1' : '나';
+      const n2 = isLocal ? 'P2' : '상대';
+      const end = state.winner;
+      ctx.fillStyle = '#f5f6f8'; ctx.fillRect(0, 0, 720, 900);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(36, 36, 648, 828);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6b7684'; ctx.font = '600 24px sans-serif';
+      ctx.fillText('코인 심리전 · 100코인 5승 선취 · 최대 9라운드', 360, 112);
+      const t = isLocal
+        ? (end === 'p1' ? 'P1 승리' : end === 'p2' ? 'P2 승리' : '무승부')
+        : (end === 'p1' ? '승리' : end === 'p2' ? '패배' : '무승부');
+      ctx.fillStyle = end === 'p1' ? '#3182f6' : (end === 'p2' ? '#f04452' : '#191f28');
+      ctx.font = '800 76px sans-serif'; ctx.fillText(t, 360, 224);
+      ctx.fillStyle = '#191f28'; ctx.font = '700 48px sans-serif'; ctx.fillText(`${state.w1} : ${state.w2}`, 360, 294);
+      ctx.fillStyle = '#6b7684'; ctx.font = '500 24px sans-serif';
+      ctx.fillText(`남은 코인 · ${n1} ${state.c1} / ${n2} ${state.c2}`, 360, 344);
+      const maxVal = Math.max(20, ...state.rounds.flatMap(r => [r.p1, r.p2 || 0]));
+      const left = 80, right = 640, bottom = 680, plotH = 240;
+      const gw = (right - left) / Math.max(state.rounds.length, 1);
+      const bw = Math.min(24, Math.max(10, gw * 0.34));
+      ctx.strokeStyle = '#e5e8eb'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(left, bottom); ctx.lineTo(right, bottom); ctx.stroke();
+      state.rounds.forEach((r, i) => {
+        const cx = left + gw * i + gw / 2;
+        const h1 = (r.p1 / maxVal) * plotH, h2 = ((r.p2 || 0) / maxVal) * plotH;
+        ctx.fillStyle = '#3182f6'; ctx.fillRect(cx - bw - 3, bottom - h1, bw, Math.max(4, h1));
+        ctx.fillStyle = '#f04452'; ctx.fillRect(cx + 3, bottom - h2, bw, Math.max(4, h2));
+        ctx.fillStyle = '#8b95a1'; ctx.font = '600 20px sans-serif'; ctx.fillText(`R${r.n}`, cx, bottom + 30);
+      });
+      ctx.fillStyle = '#191f28'; ctx.font = '700 26px sans-serif';
+      ctx.fillText(findHighlight(), 360, 785, 580);
+      $('btn-save-img').href = c.toDataURL('image/png');
+    } catch (e) {}
+  }
+
+  function renderResult() {
+    const isLocal = state.mode === 'local';
+    const end = state.winner;
+    const title = $('res-title');
+    title.className = 'res-title' + (end === 'p1' ? ' p1' : (end === 'p2' ? ' p2' : ''));
+    if (isLocal) title.textContent = end === 'p1' ? 'P1 승리' : (end === 'p2' ? 'P2 승리' : '무승부');
+    else title.textContent = end === 'p1' ? '승리' : (end === 'p2' ? '패배' : '무승부');
+
+    const reasons = { wins: '5승 선취', rounds: '9라운드 종료', coins: '코인 소진', early: '조기 확정' };
+    $('res-kicker').textContent = reasons[state.endReason] || '경기 종료';
+
+    $('res-w1').textContent = state.w1;
+    $('res-w2').textContent = state.w2;
+
+    const n1 = isLocal ? 'P1' : '나';
+    const n2 = isLocal ? 'P2' : '상대';
+    $('res-meta').textContent = `${state.rounds.length}라운드 · 남은 코인 ${n1} ${state.c1} / ${n2} ${state.c2}`;
+    $('res-series').textContent = seriesLine();
+    $('res-highlight').textContent = findHighlight();
+    $('chart-lbl').textContent = `라운드별 베팅 · 파랑 ${n1} / 빨강 ${n2}`;
+    $('res-chart').innerHTML = buildChartSVG();
+    renderResultLog();
+    makeShareImage();
+
+    const rb = $('btn-rematch');
+    if (state.mode === 'online') {
+      updateRematchButton();
+    } else {
+      rb.disabled = false;
+      rb.textContent = '원터치 재대결';
+    }
+  }
+
+  /* ---------- 이벤트 ---------- */
+  $('btn-single').addEventListener('click', startSingle);
+  $('btn-multi').addEventListener('click', () => { $('lobby-err').textContent = ''; refreshVisUI(); showScreen('lobby'); });
+  $('btn-lobby-back').addEventListener('click', () => { refreshVisUI(); showScreen('start'); });
+  $('btn-local-multi').addEventListener('click', startLocal);
+  $('btn-create-room').addEventListener('click', createOnlineRoom);
+  $('btn-join-room').addEventListener('click', joinOnlineRoom);
+
+  document.querySelectorAll('.vis-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      visMode = btn.dataset.vis === 'open' ? 'open' : 'hidden';
+      LS.set('cd5_vis', visMode);
+      refreshVisUI();
+    });
+  });
+
+  $('btn-home').addEventListener('click', () => {
+    stopPolling();
+    if (state && state.revealTimer) clearTimeout(state.revealTimer);
+    state = null;
+    refreshVisUI();
+    showScreen('start');
+  });
+  $('btn-menu').addEventListener('click', () => {
+    stopPolling();
+    if (state && state.revealTimer) clearTimeout(state.revealTimer);
+    state = null;
+    refreshVisUI();
+    showScreen('start');
+  });
+
+  $('btn-rematch').addEventListener('click', async () => {
+    if (!state) return;
+    if (state.mode === 'single') { startSingle(); return; }
+    if (state.mode === 'local') { startLocal(); return; }
+    if (state.mode === 'online') {
+      if (state.myRematch) return;
+      const mySeq = ++reqSeq;
+      try {
+        const res = await apiFetch(`/api/room/${state.roomCode}/rematch`, { method: 'POST' });
+        const data = await res.json();
+        if (mySeq < appliedSeq) return;
+        if (data.ok && data.room) {
+          appliedSeq = mySeq;
+          applyOnlineRoom(data.room);
+        } else if (data.error) {
+          $('res-series').textContent = data.error;
+        }
+      } catch (e) {}
+    }
+  });
+
+  const bidInput = $('bid-input');
+  bidInput.addEventListener('input', e => {
+    const cleaned = sanitizeNumericInput(e.target.value, currentMaxCoins());
+    if (e.target.value !== cleaned.text) e.target.value = cleaned.text;
+    updateHint();
+  });
+  bidInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); submitBid(null, false); }
+  });
+  document.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!state || state.phase !== 'input') return;
+      const q = btn.dataset.q;
+      const max = currentMaxCoins();
+      const val = q === 'all' ? max : Math.min(max, parseInt(q, 10));
+      bidInput.value = String(val);
+      updateHint();
+    });
+  });
+
+  $('btn-submit').addEventListener('click', () => submitBid(null, false));
+  $('btn-p2-ready').addEventListener('click', () => {
+    if (!state || state.mode !== 'local') return;
+    state.turn = 2;
+    openLocalInput();
+  });
+  $('btn-next').addEventListener('click', () => {
+    if (!state) return;
+    if (state.mode === 'online') {
+      if (state.finished) showResultOnline();
+      return;
+    }
+    if (state.pendingEnd) { finishLocalGame(state.pendingEnd); return; }
+    if (state.mode === 'local') state.turn = 1;
+    openLocalInput();
+  });
+
+  $('btn-copy-invite').addEventListener('click', async () => {
+    if (!state || !state.roomCode) return;
+    const link = inviteUrl(state.roomCode);
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(link);
+        ok = true;
+      }
+    } catch (e) {}
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = link;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, link.length);
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+    inviteCopiedUntil = ok ? Date.now() + 2000 : 0;
+    $('btn-copy-invite').textContent = ok ? '초대 링크 복사됨!' : '위 링크를 길게 눌러 복사해 주세요';
+  });
+
+  refreshVisUI();
+
+  /* ---------- 초대 링크(?room=XXXX)로 들어온 경우: 코드를 채우고 바로 입장 ---------- */
+  (function bootFromUrl() {
+    let room = '';
+    try {
+      room = (new URLSearchParams(location.search).get('room') || '').replace(/\D/g, '').slice(0, 6);
+    } catch (e) {}
+    if (!room) return;
+    $('join-code-input').value = room;
+    refreshVisUI();
+    showScreen('lobby');
+    joinOnlineRoom();
+  })();
+})();
+</script>
+</body>
+</html>
