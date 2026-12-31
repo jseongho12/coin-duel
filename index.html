@@ -55,7 +55,6 @@ html, body {
 
 .brand h1 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; }
 .brand p { margin: 10px 0 0; font-size: 16px; color: var(--sub); line-height: 1.5; letter-spacing: -0.01em; }
-.rule-line { margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: -0.01em; }
 
 .mode-stack { display: flex; flex-direction: column; gap: 10px; }
 .mode-btn {
@@ -130,6 +129,7 @@ html, body {
   gap: 12px;
 }
 .arena-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 44px; }
+.head-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
 .ghost-btn {
   appearance: none; border: none; background: transparent; color: var(--sub); font-family: var(--font);
   font-size: 14px; font-weight: 600; padding: 8px 6px; margin-left: -6px; min-height: 44px; text-align: left; cursor: pointer;
@@ -203,15 +203,28 @@ html, body {
 .pane-tag.p1 { color: var(--blue); }
 .pane-tag.p2 { color: var(--red); }
 .bet-wrap { display: flex; justify-content: center; margin-top: auto; padding-top: 6px; }
-#bid-input {
-  width: 100%; max-width: 210px; height: 86px; border: none; border-bottom: 2.5px solid #d5dae0;
-  background: transparent; color: var(--ink); font-family: var(--font); font-size: 62px; font-weight: 800;
-  text-align: center; letter-spacing: -0.02em; outline: none; padding: 0; caret-color: var(--blue);
-  font-variant-numeric: tabular-nums; transition: border-color 0.15s ease;
+.bet-field {
+  width: 100%; max-width: 280px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: #fff; border: 2px solid #c5d0dd; border-radius: 22px; padding: 6px 14px 11px; cursor: text;
+  box-shadow: 0 3px 10px rgba(25, 31, 40, 0.06);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
-#bid-input::placeholder { color: #c3c9d0; font-size: 38px; font-weight: 700; }
-#bid-input:focus { border-bottom-color: var(--ink); }
-.bet-hint { text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); min-height: 18px; margin-top: 8px; }
+.bet-field:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px rgba(49, 130, 246, 0.18), 0 3px 10px rgba(25, 31, 40, 0.06);
+}
+.bet-field.error { border-color: var(--red); box-shadow: 0 0 0 4px rgba(240, 68, 82, 0.12); }
+#bid-input {
+  width: 100%; height: 66px; border: none; background: transparent; color: var(--ink); font-family: var(--font);
+  font-size: 56px; font-weight: 800; text-align: center; letter-spacing: -0.02em; outline: none; padding: 0;
+  caret-color: var(--blue); font-variant-numeric: tabular-nums;
+}
+#bid-input::placeholder { color: #9aa5b1; font-size: 30px; font-weight: 700; letter-spacing: -0.01em; }
+.bet-sub {
+  display: inline-block; font-size: 12.5px; font-weight: 700; color: var(--blue); letter-spacing: -0.01em;
+  background: var(--blue-soft); padding: 4px 10px; border-radius: 999px; line-height: 1.3; text-align: center;
+}
+.bet-hint { text-align: center; font-size: 13px; font-weight: 700; color: var(--sub); min-height: 18px; margin-top: 8px; }
 .bet-hint.error { color: var(--red); }
 .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: auto; padding-top: 12px; }
 .chip {
@@ -247,6 +260,9 @@ html, body {
 .wait-main { text-align: center; font-size: 56px; font-weight: 800; line-height: 1.15; margin-top: 6px; font-variant-numeric: tabular-nums; color: var(--ink); }
 .wait-sub { text-align: center; font-size: 14px; font-weight: 600; color: var(--sub); margin-top: 10px; margin-bottom: auto; line-height: 1.5; }
 .wait-link { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; word-break: break-all; line-height: 1.4; -webkit-user-select: all; user-select: all; }
+.wait-rules { display: none; margin-top: 16px; padding: 13px 14px 14px; border-radius: 16px; }
+.wait-rules.on { display: block; }
+.wait-rules .rule-item { font-size: 13px; }
 
 /* shield */
 .shield-title { font-size: 26px; font-weight: 800; text-align: center; margin: auto 0 8px; letter-spacing: -0.02em; }
@@ -289,6 +305,48 @@ html, body {
 .lr-res.lose { background: var(--red-soft); color: var(--red); }
 .lr-res.draw { background: var(--line-soft); color: var(--sub); }
 .res-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* ============ RULES ============ */
+.rules-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  padding: 14px 16px 15px; text-align: left;
+}
+.rules-title { font-size: 12.5px; font-weight: 800; color: var(--muted); letter-spacing: 0.01em; margin: 0 0 9px; }
+.rules-list { display: flex; flex-direction: column; gap: 9px; }
+.rule-item { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; line-height: 1.42; color: var(--sub); letter-spacing: -0.01em; }
+.rule-item b { color: var(--ink); font-weight: 800; }
+.rule-dot {
+  flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 7px;
+  background: var(--blue-soft); color: var(--blue); font-size: 11px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.rules-mini {
+  appearance: none; flex: none; border: 1px solid var(--line); background: var(--card); color: var(--sub);
+  font-family: var(--font); font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px;
+  cursor: pointer; min-height: 32px; white-space: nowrap; letter-spacing: -0.01em;
+}
+.rules-mini:active { background: var(--line-soft); }
+
+.rules-modal { position: fixed; inset: 0; z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+.rules-modal.open { display: flex; }
+.rules-backdrop { position: absolute; inset: 0; background: rgba(25, 31, 40, 0.45); }
+.rules-sheet {
+  position: relative; width: 100%; max-width: 480px; background: var(--card);
+  border-radius: 24px 24px 0 0; padding: 20px 20px calc(18px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 14px;
+  animation: sheetUp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes sheetUp { from { transform: translateY(28px); opacity: 0.5; } to { transform: none; opacity: 1; } }
+.rules-sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.rules-sheet-title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.rules-close {
+  appearance: none; border: none; background: var(--line-soft); color: var(--sub);
+  width: 36px; height: 36px; border-radius: 50%; font-size: 15px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; font-family: var(--font);
+}
+.rules-note { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.45; }
+.rules-sheet .rule-item { font-size: 14.5px; }
+.rules-sheet .rule-dot { width: 20px; height: 20px; border-radius: 8px; font-size: 11.5px; }
 </style>
 </head>
 <body>
@@ -299,8 +357,12 @@ html, body {
     <div class="start-center">
       <div class="brand">
         <h1>코인 심리전</h1>
-        <p>100코인으로 붙는 1:1 동시 심리전.<br>더 많이 건 쪽이 1승, 먼저 5승이면 끝.</p>
-        <div class="rule-line">최대 9라운드 · 라운드마다 12초 · 5승 선취</div>
+        <p>100코인으로 붙는 1:1 동시 심리전</p>
+      </div>
+
+      <div class="rules-card">
+        <div class="rules-title">게임 방법</div>
+        <div class="rules-list"></div>
       </div>
 
       <div class="mode-stack">
@@ -375,7 +437,10 @@ html, body {
       <div class="arena-head">
         <button type="button" class="ghost-btn" id="btn-home">‹ 나가기</button>
         <div class="round-ind"><span id="round-now">R1</span><span class="rmax"> / 9</span></div>
-        <div class="room-tag" id="room-tag"></div>
+        <div class="head-right">
+          <span class="room-tag" id="room-tag"></span>
+          <button type="button" class="rules-mini" id="btn-rules">? 규칙</button>
+        </div>
       </div>
 
       <div class="board">
@@ -405,9 +470,12 @@ html, body {
         <div class="pane" id="pane-input">
           <div class="pane-tag" id="input-tag" style="display:none;"></div>
           <div class="bet-wrap">
-            <input id="bid-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="숫자" autocomplete="off" aria-label="베팅할 코인 숫자">
+            <label class="bet-field" id="bet-field" for="bid-input">
+              <input id="bid-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="숫자 입력" autocomplete="off" enterkeyhint="done" aria-label="베팅할 코인 숫자">
+              <span class="bet-sub" id="bet-sub">탭해서 직접 입력하세요 · 0~100</span>
+            </label>
           </div>
-          <div class="bet-hint" id="field-hint">0 ~ 100 사이 숫자</div>
+          <div class="bet-hint" id="field-hint"></div>
           <div class="chips">
             <button type="button" class="chip" data-q="0">0</button>
             <button type="button" class="chip" data-q="10">10</button>
@@ -443,6 +511,10 @@ html, body {
           <div class="wait-sub" id="wait-sub"></div>
           <button type="button" class="primary-btn soft" id="btn-copy-invite" style="display:none;margin-top:18px;">초대 링크 복사</button>
           <div class="wait-link" id="wait-link" style="display:none;"></div>
+          <div class="rules-card wait-rules" id="wait-rules">
+            <div class="rules-title">게임 방법</div>
+            <div class="rules-list"></div>
+          </div>
         </div>
 
         <!-- 한 폰 2인: 넘기기 -->
@@ -484,6 +556,20 @@ html, body {
 
 </div>
 
+<!-- ? 규칙 시트 -->
+<div class="rules-modal" id="rules-modal" aria-hidden="true">
+  <div class="rules-backdrop" id="rules-backdrop"></div>
+  <div class="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="rules-sheet-title">
+    <div class="rules-sheet-head">
+      <h2 class="rules-sheet-title" id="rules-sheet-title">게임 규칙</h2>
+      <button type="button" class="rules-close" id="btn-rules-close" aria-label="규칙 닫기">✕</button>
+    </div>
+    <div class="rules-list"></div>
+    <p class="rules-note">규칙을 보는 동안에도 라운드 타이머는 계속 흘러요.</p>
+    <button type="button" class="primary-btn" id="btn-rules-ok">알겠어요</button>
+  </div>
+</div>
+
 <script>
 (() => {
   const TARGET_WINS = 5;
@@ -500,6 +586,26 @@ html, body {
   const API_BASE = 'https://coin-duel-api.jsh98622.workers.dev';
 
   const $ = id => document.getElementById(id);
+
+  /* ---------- 게임 방법 (첫 화면 · 대기 화면 · ? 규칙 시트 공용) ---------- */
+  const RULES = [
+    '<b>100코인</b>으로 시작 · 최대 <b>9라운드</b>',
+    '매 라운드 <b>비공개로 베팅</b> · 낸 만큼 코인 차감',
+    '<b>더 많이 낸 쪽 +1승</b> (동률 무승부) · <b>5승 선취</b> 또는 9라운드 종료 시 승수 우세 승리',
+    '12초 안에 안 내면 <b>0코인</b> 자동 제출'
+  ];
+  document.querySelectorAll('.rules-list').forEach(el => {
+    el.innerHTML = RULES.map((t, i) => `<div class="rule-item"><span class="rule-dot">${i + 1}</span><span>${t}</span></div>`).join('');
+  });
+  const rulesModal = $('rules-modal');
+  function openRules() {
+    rulesModal.classList.add('open');
+    rulesModal.setAttribute('aria-hidden', 'false');
+  }
+  function closeRules() {
+    rulesModal.classList.remove('open');
+    rulesModal.setAttribute('aria-hidden', 'true');
+  }
 
   const LS = {
     getNum(k, d = 0) {
@@ -567,6 +673,7 @@ html, body {
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
   function showScreen(name) {
+    closeRules();
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     $('screen-' + name).classList.add('active');
     window.scrollTo(0, 0);
@@ -831,6 +938,7 @@ html, body {
     const show = map[state.phase] || 'pane-input';
     if (state.phase !== 'reveal') $('arena').dataset.outcome = '';
     ['pane-input', 'pane-reveal', 'pane-wait', 'pane-shield'].forEach(id => $(id).classList.toggle('on', id === show));
+    $('wait-rules').classList.toggle('on', state.phase === 'wait-join');
 
     const inviteBtn = $('btn-copy-invite');
     const inviteLink = $('wait-link');
@@ -937,6 +1045,7 @@ html, body {
     const hint = $('field-hint');
     const btn = $('btn-submit');
     hint.classList.remove('error');
+    $('bet-field').classList.remove('error');
     if (!state) return;
     if (state.timedOut) {
       hint.textContent = '시간 종료';
@@ -945,9 +1054,10 @@ html, body {
       return;
     }
     const max = currentMaxCoins();
+    $('bet-sub').textContent = max > 0 ? `탭해서 직접 입력하세요 · 0~${max}` : '남은 코인이 없어요 · 0코인으로 베팅';
     const v = $('bid-input').value;
     if (v === '') {
-      hint.textContent = `0 ~ ${max} 사이 숫자`;
+      hint.textContent = '';
       btn.disabled = true;
       btn.textContent = '숫자 입력';
       return;
@@ -994,6 +1104,7 @@ html, body {
         } else {
           const hint = $('field-hint');
           hint.classList.add('error');
+          $('bet-field').classList.add('error');
           hint.textContent = '베팅할 숫자를 입력해 주세요';
           return;
         }
@@ -1149,6 +1260,7 @@ html, body {
       if (!data.ok) {
         const hint = $('field-hint');
         hint.classList.add('error');
+        $('bet-field').classList.add('error');
         hint.textContent = data.error || '오류가 났어요';
         btn.disabled = false;
         return;
@@ -1159,6 +1271,7 @@ html, body {
     } catch (e) {
       const hint = $('field-hint');
       hint.classList.add('error');
+      $('bet-field').classList.add('error');
       hint.textContent = '전송 실패, 다시 눌러 주세요';
       btn.disabled = false;
     }
@@ -1497,6 +1610,12 @@ html, body {
   }
 
   /* ---------- 이벤트 ---------- */
+  $('btn-rules').addEventListener('click', openRules);
+  $('btn-rules-close').addEventListener('click', closeRules);
+  $('btn-rules-ok').addEventListener('click', closeRules);
+  $('rules-backdrop').addEventListener('click', closeRules);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRules(); });
+
   $('btn-single').addEventListener('click', startSingle);
   $('btn-multi').addEventListener('click', () => { $('lobby-err').textContent = ''; refreshVisUI(); showScreen('lobby'); });
   $('btn-lobby-back').addEventListener('click', () => { refreshVisUI(); showScreen('start'); });
